@@ -131,6 +131,7 @@ class ReaderViewModel @Inject constructor(
     private var readingResumedAt: Long? = null
     private var previousPosition: ReaderPositionSnapshot? = null
     private var readerVisible = false
+    private var readerVisibilityEpoch = 0L
     private var enqueuedReadyChapter: Int? = null
     private var visibleReadJob: Job? = null
 
@@ -673,7 +674,6 @@ class ReaderViewModel @Inject constructor(
         previousPosition = null
         enqueuedReadyChapter = null
         visibleReadJob?.cancel()
-        dismissAnnotationNotice()
         mutableState.update { it.copy(isContentReady = false, readingProgress = contentController.bookProgress()) }
     }
 
@@ -741,6 +741,7 @@ class ReaderViewModel @Inject constructor(
     fun setReaderVisible(visible: Boolean) {
         if (readerVisible == visible) return
         readerVisible = visible
+        readerVisibilityEpoch++
         if (!visible) {
             enqueuedReadyChapter = null
             visibleReadJob?.cancel()

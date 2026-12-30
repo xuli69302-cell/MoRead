@@ -27,6 +27,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and compile release
         run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --console=plain
+      - name: Sign release APK for sideload
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          if [ ! -f "$APK" ]; then APK=app/build/outputs/apk/release/app-release.apk; fi
+          test -f "$APK"
+          keytool -genkeypair -v -keystore .ci-sideload.jks -alias sideload \
+            -keyalg RSA -keysize 2048 -validity 3650 -storepass sideload123 \
+            -keypass sideload123 -dname "CN=MoRead Fork Build"
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 "$APK" \
+            app/build/outputs/apk/release/app-release-aligned.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+            --ks .ci-sideload.jks --ks-key-alias sideload \
+            --ks-pass pass:sideload123 --key-pass pass:sideload123 \
+            --out app/build/outputs/apk/release/moread-arm64-sideload.apk \
+            app/build/outputs/apk/release/app-release-aligned.apk
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: moread-release-sideload-apk
+          path: app/build/outputs/apk/release/moread-arm64-sideload.apk
+          retention-days: 14
       - name: Upload test diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -38,4 +61,3 @@ jobs:
             app/build/reports/ui-qa/annotations/
           if-no-files-found: ignore
           retention-days: 7
-

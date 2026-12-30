@@ -18,9 +18,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-internal enum class AgentStepState { RUNNING, SUCCEEDED, FAILED }
+enum class AgentStepState { RUNNING, SUCCEEDED, FAILED }
 
-internal data class AgentExecutionStep(
+data class AgentExecutionStep(
     val callId: String,
     val toolName: String,
     val displayName: String,

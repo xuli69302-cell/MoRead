@@ -164,6 +164,8 @@ fun ReaderScreen(
     val selectionMediaState by selectionMediaViewModel.uiState.collectAsStateWithLifecycle()
     val listenState by listenViewModel.state.collectAsStateWithLifecycle()
     val sleepTimer by listenViewModel.sleepTimer.collectAsStateWithLifecycle()
+    val wideWindow = com.mozhi.reader.ui.rememberMoReadWindowWidth() ==
+        com.mozhi.reader.ui.MoReadWindowWidth.EXPANDED
     val snackbarHostState = remember { SnackbarHostState() }
     var imageStudioEntry by remember(bookId) { mutableStateOf<com.mozhi.reader.feature.illustration.StudioEntry?>(null) }
     val screenState = rememberReaderScreenState(bookId)
