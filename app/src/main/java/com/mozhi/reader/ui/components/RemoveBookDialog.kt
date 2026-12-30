@@ -36,12 +36,11 @@ fun RemoveBookDialog(title: String, onDismiss: () -> Unit, onConfirm: (deleteRec
                     Text("同时删除个人记录", modifier = Modifier.weight(1f))
                 }
                 Text(
-                    if (deleteRecords) "统计、进度、书签、笔记、批注、对话、附件和 AI 插图也将永久删除，无法撤销。建议先备份或导出。"
-                    else "默认保留统计、进度、书签、笔记、批注、对话及 AI 插图。可在“存储与数据 → 保留的阅读记录”中查看或彻底删除；重新导入不会自动合并记录。",
+                    if (deleteRecords) "统计、进度、书签、笔记、批注、附件和 AI 插图也将永久删除，无法撤销。建议先备份或导出。"
+                    else "默认保留统计、进度、书签、笔记、批注及 AI 插图。可在“存储与数据 → 保留的阅读记录”中查看或彻底删除；重新导入不会自动合并记录。",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (deleteRecords) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text("书库伴读的跨书对话独立保留，请到书库伴读的历史中单独删除。", style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(deleteRecords) }) {

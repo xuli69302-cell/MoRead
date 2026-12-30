@@ -51,6 +51,6 @@ internal fun TranslationModelSelector(enabled: Boolean, viewModel: TranslationMo
         ModelAssignmentRow(ModelRole.TRANSLATION, state.eligible, state.providers, state.assignedId,
             state.fallback, enabled = enabled && state.loaded, onSelect = viewModel::select)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        if (state.loaded && state.eligible.isEmpty()) Text("先在设置 → AI 服务中添加支持对话的模型。", style = MaterialTheme.typography.bodySmall)
+        if (state.loaded && state.eligible.isEmpty()) Text("尚未配置支持对话的模型。", style = MaterialTheme.typography.bodySmall)
     }
 }

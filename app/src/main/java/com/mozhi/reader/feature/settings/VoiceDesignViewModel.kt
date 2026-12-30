@@ -7,7 +7,7 @@ import com.mozhi.reader.ai.client.*
 import com.mozhi.reader.ai.agent.AgentEvent
 import com.mozhi.reader.ai.media.VoiceDesignAssistant
 import com.mozhi.reader.ai.media.VoiceDesignActions
-import com.mozhi.reader.ai.persona.PersonaRepository
+import com.mozhi.reader.core.database.dao.PersonaDao
 import com.mozhi.reader.core.database.entity.PersonaEntity
 import com.mozhi.reader.core.database.entity.TtsVoiceEntity
 import com.mozhi.reader.core.di.ApplicationScope
@@ -46,7 +46,7 @@ class VoiceDesignViewModel @Inject constructor(
     private val assistant: VoiceDesignAssistant,
     private val voices: TtsVoiceRepository,
     private val previews: VoiceDesignPreviewStore,
-    personas: PersonaRepository,
+    personas: PersonaDao,
     @ApplicationScope applicationScope: CoroutineScope
 ) : ViewModel() {
     private val mutable = MutableStateFlow(VoiceDesignState())

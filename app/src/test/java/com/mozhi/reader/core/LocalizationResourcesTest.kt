@@ -31,7 +31,6 @@ class LocalizationResourcesTest {
         assertEquals("Generating EPUB", context.getString(R.string.import_generating_epub))
         assertEquals("Settings", context.getString(R.string.nav_settings))
         assertEquals("Reading & appearance", context.getString(R.string.settings_reading_appearance))
-        assertEquals("Providers: 2 · Models: 5", context.getString(R.string.settings_ai_services_counts, 2, 5))
     }
 
     @Test

@@ -60,11 +60,10 @@ internal fun MoReadTabletSidebar(
                     color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 5.dp))
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).testTag("tablet-sidebar-scroll")) {
-                listOf(RootDestination.Bookshelf, RootDestination.Companion, RootDestination.Stats).forEach { destination ->
+                listOf(RootDestination.Bookshelf, RootDestination.Stats).forEach { destination ->
                     SidebarItem(
                         label = when (destination) {
                             RootDestination.Bookshelf -> stringResource(R.string.sidebar_my_library)
-                            RootDestination.Companion -> stringResource(R.string.sidebar_ai_companion)
                             else -> stringResource(R.string.sidebar_reading_stats)
                         },
                         icon = destination.icon,

@@ -305,7 +305,6 @@ fun ReaderChrome(
     onBookmarks: () -> Unit,
     onSettings: () -> Unit,
     onTts: () -> Unit,
-    onCompanion: () -> Unit,
     onSearch: () -> Unit,
     onReidentifyChapters: () -> Unit,
     onTextReplacementRules: () -> Unit,
@@ -337,7 +336,6 @@ fun ReaderChrome(
                     TabletReaderAction(Icons.Outlined.Bookmarks, "书签", palette, onBookmarks)
                     TabletReaderAction(Icons.Outlined.FormatSize, "排版", palette, onSettings)
                     TabletReaderAction(Icons.Outlined.Headphones, "听书", palette, onTts)
-                    TabletReaderAction(Icons.Outlined.AutoAwesome, "伴读", palette, onCompanion)
                     TabletReaderAction(Icons.Outlined.Search, "书内搜索", palette, onSearch)
                 },
                 bookTitle = bookTitle,
@@ -386,8 +384,7 @@ fun ReaderChrome(
                 onContents = onContents,
                 onBookmarks = onBookmarks,
                 onSettings = onSettings,
-                onTts = onTts,
-                onCompanion = onCompanion
+                onTts = onTts
             )
         }
     }
@@ -580,8 +577,7 @@ private fun ReaderBottomBar(
     onContents: () -> Unit,
     onBookmarks: () -> Unit,
     onSettings: () -> Unit,
-    onTts: () -> Unit,
-    onCompanion: () -> Unit
+    onTts: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -615,7 +611,6 @@ private fun ReaderBottomBar(
                 ReaderDockButton(Icons.Outlined.Bookmarks, "书签", palette, onBookmarks)
                 ReaderDockButton(Icons.Outlined.FormatSize, "排版", palette, onSettings)
                 ReaderDockButton(Icons.Outlined.Headphones, "听书", palette, onTts)
-                ReaderDockButton(Icons.Outlined.AutoAwesome, "伴读", palette, onCompanion)
             }
         }
     }

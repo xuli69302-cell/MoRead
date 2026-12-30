@@ -21,15 +21,15 @@ import com.mozhi.reader.ui.components.*
 /** Anchored to the options button, using the bookshelf's stable floating menu host. */
 @Composable
 internal fun ReviewOptionsMenu(state: ReadingReviewState, initial: ReviewFilter, onDismiss: () -> Unit,
-    onApply: (ReviewFilter) -> Unit, onCompose: (List<ReviewEntry>) -> Unit, onExport: (List<ReviewEntry>) -> Unit,
+    onApply: (ReviewFilter) -> Unit, onExport: (List<ReviewEntry>) -> Unit,
     onReview: (List<ReviewEntry>) -> Unit, onFontChange: (String) -> Unit, onManage: () -> Unit = {}) {
     var page by rememberSaveable { mutableStateOf("home") }
     val scrolls = mapOf("home" to rememberScrollState(), "source" to rememberScrollState(), "kind" to rememberScrollState(),
-        "persona" to rememberScrollState(), "sort" to rememberScrollState(), "font" to rememberScrollState())
+        "sort" to rememberScrollState(), "font" to rememberScrollState())
     val settings = LocalReviewReaderSettings.current
     val fonts = reviewFontChoices(settings)
     val selected = remember(state.entries, initial) { filterReview(state.entries, initial) }
-    val title = when (page) { "source" -> "记录来源"; "kind" -> "内容类型"; "persona" -> "伴读角色"
+    val title = when (page) { "source" -> "记录来源"; "kind" -> "内容类型"
         "sort" -> "排列顺序"; "font" -> "划线字体"; else -> "回顾选项" }
     MoReadStableDropdownMenu(expanded = true, onDismissRequest = onDismiss,
         width = 280.dp, maxHeight = minOf(440.dp, (LocalConfiguration.current.screenHeightDp.dp - 140.dp).coerceAtLeast(160.dp)),
@@ -47,9 +47,6 @@ internal fun ReviewOptionsMenu(state: ReadingReviewState, initial: ReviewFilter,
         if (page == "home") {
             MoReadMenuItem("来源", { page = "source" }, icon = Icons.Outlined.PeopleOutline,
                 trailingText = initial.source.label, modifier = Modifier.testTag("review-choose-source"))
-            if (initial.source == ReviewSource.AI) MoReadMenuItem("伴读角色", { page = "persona" }, icon = Icons.Outlined.Face,
-                trailingText = initial.personaId?.let { id -> state.personas.firstOrNull { it.id == id }?.name ?: "已删除角色" } ?: "全部角色",
-                modifier = Modifier.testTag("review-choose-persona"))
             MoReadMenuItem("内容", { page = "kind" }, icon = Icons.Outlined.FormatQuote,
                 trailingText = initial.kind.label, modifier = Modifier.testTag("review-choose-kind"))
             MoReadMenuItem("排序", { page = "sort" }, icon = Icons.Outlined.Sort,
@@ -62,18 +59,16 @@ internal fun ReviewOptionsMenu(state: ReadingReviewState, initial: ReviewFilter,
             MoReadMenuItem("全屏翻阅", { onReview(selected) }, icon = Icons.Outlined.AutoStories, enabled = selected.isNotEmpty())
             MoReadMenuItem("导出记录", { onExport(selected) }, icon = Icons.Outlined.IosShare,
                 trailingText = "${selected.size} 条", enabled = selected.isNotEmpty())
-            MoReadMenuItem("与 AI 共创笔记", { onCompose(selected) }, icon = Icons.Outlined.AutoAwesome, enabled = selected.isNotEmpty())
         } else {
             val choices = when (page) {
                 "source" -> ReviewSource.entries.map { it.name to it.label }
                 "kind" -> ReviewKind.entries.map { it.name to it.label }
                 "sort" -> listOf("false" to "最近记录", "true" to "最早记录")
                 "font" -> fonts
-                else -> listOf("all" to "全部角色") + state.entries.mapNotNull { it.personaId }.distinct().map { id ->
-                    id.toString() to (state.personas.firstOrNull { it.id == id }?.name ?: "已删除角色") }
+                else -> emptyList()
             }
             val active = when (page) { "source" -> initial.source.name; "kind" -> initial.kind.name
-                "sort" -> initial.oldestFirst.toString(); "font" -> settings.reviewFont; else -> initial.personaId?.toString() ?: "all" }
+                "sort" -> initial.oldestFirst.toString(); "font" -> settings.reviewFont; else -> "all" }
             choices.forEach { (id, label) ->
                 val choose = {
                     when (page) {
@@ -81,7 +76,6 @@ internal fun ReviewOptionsMenu(state: ReadingReviewState, initial: ReviewFilter,
                         "kind" -> onApply(initial.copy(kind = ReviewKind.valueOf(id)))
                         "sort" -> onApply(initial.copy(oldestFirst = id.toBoolean()))
                         "font" -> onFontChange(id)
-                        "persona" -> onApply(initial.copy(personaId = id.toLongOrNull()))
                     }
                     page = "home"
                 }

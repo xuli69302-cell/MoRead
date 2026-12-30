@@ -16,10 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.res.stringResource
-import com.mozhi.reader.feature.reader.LocalCompanionProcessDisplay
-import com.mozhi.reader.feature.reader.LocalShowCompanionTokenUsage
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -129,62 +126,53 @@ class MainActivity : ComponentActivity() {
             val incoming by incomingBookUri.collectAsStateWithLifecycle()
             val externalFont by pendingExternalFont.collectAsStateWithLifecycle()
             val showDictionary by externalDictionaryVisible.collectAsStateWithLifecycle()
-            val showTokenUsage by settingsRepository.companionTokenUsageEnabled.collectAsStateWithLifecycle(initialValue = false)
-            val processDisplay by settingsRepository.companionProcessDisplay.collectAsStateWithLifecycle(
-                initialValue = com.mozhi.reader.core.datastore.CompanionProcessDisplay()
-            )
             MoReadTheme(appearance = current) {
-                CompositionLocalProvider(
-                    LocalShowCompanionTokenUsage provides showTokenUsage,
-                    LocalCompanionProcessDisplay provides processDisplay
-                ) {
-                    MoReadApp(
-                        incomingBookUri = incoming,
-                        onIncomingBookConsumed = {
-                            incomingBookUri.value = null
+                MoReadApp(
+                    incomingBookUri = incoming,
+                    onIncomingBookConsumed = {
+                        incomingBookUri.value = null
+                        clearIncomingIntent()
+                    }
+                )
+                if (showDictionary) {
+                    DictionaryManagerDialog(
+                        onDismiss = { externalDictionaryVisible.value = false }, viewModel = dictionaryViewModel
+                    )
+                }
+                externalFont?.let { pending ->
+                    ExternalFontImportDialog(
+                        pending = pending,
+                        onConfirm = { displayName ->
+                            pendingExternalFont.value = null
                             clearIncomingIntent()
+                            lifecycleScope.launch {
+                                runCatching { readerFontImporter.confirm(pending, displayName) }
+                                    .onSuccess {
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            getString(R.string.font_import_applied),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                    .onFailure { error ->
+                                        readerFontImporter.discard(pending)
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            getString(
+                                                R.string.font_import_failed,
+                                                error.message ?: getString(R.string.font_import_unsupported)
+                                            ),
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                            }
+                        },
+                        onDismiss = {
+                            pendingExternalFont.value = null
+                            clearIncomingIntent()
+                            lifecycleScope.launch { readerFontImporter.discard(pending) }
                         }
                     )
-                    if (showDictionary) {
-                        DictionaryManagerDialog(
-                            onDismiss = { externalDictionaryVisible.value = false }, viewModel = dictionaryViewModel
-                        )
-                    }
-                    externalFont?.let { pending ->
-                        ExternalFontImportDialog(
-                            pending = pending,
-                            onConfirm = { displayName ->
-                                pendingExternalFont.value = null
-                                clearIncomingIntent()
-                                lifecycleScope.launch {
-                                    runCatching { readerFontImporter.confirm(pending, displayName) }
-                                        .onSuccess {
-                                            Toast.makeText(
-                                                this@MainActivity,
-                                                getString(R.string.font_import_applied),
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                        .onFailure { error ->
-                                            readerFontImporter.discard(pending)
-                                            Toast.makeText(
-                                                this@MainActivity,
-                                                getString(
-                                                    R.string.font_import_failed,
-                                                    error.message ?: getString(R.string.font_import_unsupported)
-                                                ),
-                                                Toast.LENGTH_LONG
-                                            ).show()
-                                        }
-                                }
-                            },
-                            onDismiss = {
-                                pendingExternalFont.value = null
-                                clearIncomingIntent()
-                                lifecycleScope.launch { readerFontImporter.discard(pending) }
-                            }
-                        )
-                    }
                 }
             }
         }

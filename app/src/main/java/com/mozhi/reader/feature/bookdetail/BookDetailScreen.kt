@@ -154,7 +154,6 @@ fun BookDetailScreen(
     onPlayAudiobook: (Long) -> Unit = {},
     onOpenAudiobookRoles: (Long) -> Unit = {},
     onOpenAudiobookProduction: (Long) -> Unit = {},
-    onOpenAnnotationLimits: (Long) -> Unit = {},
     onLocateAnnotation: (AnnotationEntity) -> Unit = {},
     /** 书架长按菜单的深链动作：edit = 直接开信息编辑，cover = 直接开封面选择。 */
     initialAction: String? = null,
@@ -332,14 +331,6 @@ fun BookDetailScreen(
                             modifier = Modifier.padding(horizontal = 20.dp)
                         )
                     }
-                }
-                item(key = "detail-annotation-settings") {
-                    BookAnnotationLimitsCard(
-                        autonomy = state.autonomy,
-                        bookId = bookId,
-                        onOpen = { onOpenAnnotationLimits(bookId) },
-                        modifier = Modifier.padding(horizontal = 20.dp)
-                    )
                 }
                 item(key = "detail-notes") {
                     NotesSection(
@@ -632,7 +623,7 @@ fun BookDetailScreen(
                     if (orderedNotes.isEmpty()) {
                         item {
                             Text(
-                                "还没有读书笔记。点击右上角“新建”即可记录，伴读保存的剧情梗概也会显示在这里。",
+                                "还没有读书笔记。点击右上角“新建”即可记录，AI 保存的剧情梗概也会显示在这里。",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 12.dp)

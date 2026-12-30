@@ -11,7 +11,6 @@ import com.mozhi.reader.ai.client.ChatPart
 import com.mozhi.reader.ai.client.ChatRole
 import com.mozhi.reader.ai.client.ToolCall
 import com.mozhi.reader.ai.client.ToolSpec
-import com.mozhi.reader.ai.memory.RollingSummarizer
 import com.mozhi.reader.core.database.dao.ChatDao
 import com.mozhi.reader.core.database.entity.MessageEntity
 import com.mozhi.reader.core.database.entity.ModelRole
@@ -80,7 +79,6 @@ class AgentLoop @Inject constructor(
     private val chatDao: ChatDao,
     private val clientFactory: dagger.Lazy<AiClientFactory>,
     private val attachmentStore: dagger.Lazy<AttachmentStore>,
-    private val rollingSummarizer: dagger.Lazy<RollingSummarizer>,
     private val toolExecutor: AgentToolExecutor = AgentToolExecutor()
 ) {
     private val toolRunner = ParallelToolRunner()
@@ -88,9 +86,7 @@ class AgentLoop @Inject constructor(
     /**
      * Streams one agent turn for the conversation's current history.
      *
-     * [systemPrompt] 非空时在本轮用它替换历史里的 system 消息（不落库）：
-     * 伴读会话每轮由 ContextBuilder 按最新进度/记忆重建系统提示词，
-     * 落库的那份只是会话创建时的快照。
+     * [systemPrompt] 非空时在本轮用它替换历史里的 system 消息（不落库）。
      */
     fun run(
         conversationId: Long,
@@ -184,37 +180,24 @@ class AgentLoop @Inject constructor(
     ): Flow<AgentEvent> = flow {
         val entities = chatDao.getMessages(conversationId)
         val conversation = chatDao.getConversation(conversationId)
-        val consolidatedThrough = conversation?.memoryConsolidatedThroughMessageId ?: 0L
         val persistedSystem = entities
             .takeWhile { it.role == ChatRole.SYSTEM.wire }
             .map(::toChatMessage)
         // 只有最新一条 user 消息重发真实图片/文件内容，历史轮降级为占位标记控成本
         val lastUserId = entities.lastOrNull { it.role == ChatRole.USER.wire }?.id
-        // 互动回答：最近几条保留原始界面源码（用户说「把滑块上限改成 30」时模型能照着改），
-        // 更早的换成纯文字投影，几十 KB 的数据表不再每轮计费。
-        val rawWidgetIds = entities
-            .filter { it.role == ChatRole.ASSISTANT.wire && it.id > consolidatedThrough && isInteractiveReply(it.content) }
-            .takeLast(KEEP_RAW_WIDGET_REPLIES)
-            .mapTo(hashSetOf()) { it.id }
         val persisted = entities
-            .filter { it.id > consolidatedThrough && it.role != ChatRole.SYSTEM.wire }
+            .filter { it.role != ChatRole.SYSTEM.wire }
             .map { entity ->
                 if (entity.id == lastUserId) {
                     toChatMessage(entity).copy(parts = hydrateParts(entity))
                 } else {
-                    toChatMessage(entity, compactWidgets = entity.id !in rawWidgetIds)
+                    toChatMessage(entity)
                 }
             }
         val system = systemPrompt?.let { listOf(ChatMessage(ChatRole.SYSTEM, it)) }
             ?: persistedSystem
-        // 前情提要补的是「已滑出 20 条窗口、又没攒够 30 条去固化」那段的裂缝。
-        // 与 systemPrompt 覆写同一纪律：只在组装请求时注入，永不作为消息落库。
-        val summary = rollingSummarizer.get()
-            .block(conversation?.rollingSummary.orEmpty())
-            ?.let { listOf(ChatMessage(ChatRole.SYSTEM, it)) }
-            .orEmpty()
         val rest = pairToolResults(persisted)
-        val history = (system + summary + rest.drop(windowStart(rest))).toMutableList()
+        val history = (system + rest.drop(windowStart(rest))).toMutableList()
         if (history.none { it.role == ChatRole.USER }) throw AiClientException.Empty()
         val streamer = resolve()
         val specs = tools.map { it.spec }
@@ -409,9 +392,9 @@ class AgentLoop @Inject constructor(
         return 0
     }
 
-    private fun toChatMessage(entity: MessageEntity, compactWidgets: Boolean = false): ChatMessage = ChatMessage(
+    private fun toChatMessage(entity: MessageEntity): ChatMessage = ChatMessage(
         role = ChatRole.fromWire(entity.role),
-        content = contentWithAttachmentMarks(entity, compactWidgets),
+        content = contentWithAttachmentMarks(entity),
         toolCalls = entity.toolCallsJson?.let { json ->
             runCatching {
                 AiJson.decodeFromString(ListSerializer(ToolCall.serializer()), json)
@@ -420,26 +403,13 @@ class AgentLoop @Inject constructor(
         toolCallId = entity.toolCallId
     )
 
-    private fun isInteractiveReply(content: String): Boolean =
-        com.mozhi.reader.ai.genui.GenUiDocument.mightContainDil(content) &&
-            com.mozhi.reader.ai.genui.GenUiDocument.parse(content).isInteractive
-
     /**
      * 历史消息的附件降级为占位标记，避免每轮重发 base64。
-     * 用户消息若带着发送时的界面状态摘要（uiContextJson），拼在正文前交给模型——只在组装请求时注入，
-     * 聊天里看不到。较早的互动回复换成纯文字投影 + 一行占位说明。
      */
-    private fun contentWithAttachmentMarks(entity: MessageEntity, compactWidgets: Boolean = false): String {
-        val uiContext = if (entity.role == ChatRole.USER.wire) {
-            com.mozhi.reader.ai.genui.GenUiStateDigest.decodeContext(entity.uiContextJson)
-        } else null
-        val body = if (compactWidgets && entity.role == ChatRole.ASSISTANT.wire && isInteractiveReply(entity.content)) {
-            com.mozhi.reader.ai.genui.GenUiFallback.projectSource(entity.content) + "\n[此处原有互动卡片，已按文字概括]"
-        } else {
-            entity.content
-        }
+    private fun contentWithAttachmentMarks(entity: MessageEntity): String {
+        val body = entity.content
         val attachments = MessageAttachment.decode(entity.attachmentsJson)
-        if (attachments.isEmpty()) return listOfNotNull(uiContext, body).filter(String::isNotBlank).joinToString("\n")
+        if (attachments.isEmpty()) return body
         val marks = attachments.joinToString(" ") { attachment ->
             if (attachment.type == MessageAttachment.TYPE_IMAGE) {
                 "[图片]"
@@ -447,7 +417,7 @@ class AgentLoop @Inject constructor(
                 "[文件：${attachment.name ?: "附件"}]"
             }
         }
-        return listOfNotNull(uiContext, marks, body).filter(String::isNotBlank).joinToString("\n")
+        return listOfNotNull(marks, body).filter(String::isNotBlank).joinToString("\n")
     }
 
     /** 最新 user 轮：图片转 base64 part，文本文件内容并入 text part。 */
@@ -467,8 +437,7 @@ class AgentLoop @Inject constructor(
                     "【附件 ${attachment.name ?: "文件"}】\n$text"
                 }
             }
-        val uiContext = com.mozhi.reader.ai.genui.GenUiStateDigest.decodeContext(entity.uiContextJson)
-        val text = (listOfNotNull(uiContext) + fileTexts + entity.content).filter(String::isNotBlank).joinToString("\n\n")
+        val text = (fileTexts + entity.content).filter(String::isNotBlank).joinToString("\n\n")
         parts += ChatPart.Text(text.ifBlank { entity.content })
         return parts
     }
@@ -478,8 +447,6 @@ class AgentLoop @Inject constructor(
         const val INTERRUPTED_TOOL_RESULT = "（这次工具调用被中断，没有结果）"
         const val DETACHED_MAX_ROUNDS = 3
         const val WINDOW_MESSAGES = 20
-        /** 历史里保留原始界面源码的互动回复条数；更早的换成纯文字投影。 */
-        const val KEEP_RAW_WIDGET_REPLIES = 2
         const val MAX_TOOL_STATUS_CHARS = 120
         /** 「过程」卡展开后显示的结果预览上限；只进内存与界面，不进日志。 */
         const val MAX_TOOL_PREVIEW_CHARS = 600

@@ -10,10 +10,6 @@ import com.mozhi.reader.ui.requireBookId
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mozhi.reader.ai.companion.ProactiveAnnotationScheduler
-import com.mozhi.reader.ai.companion.ProactiveAnnotationNoticeComposer
-import com.mozhi.reader.ai.companion.annotationNoticeEligible
-import com.mozhi.reader.ai.companion.dailyAnnotationBudgetNotice
 import com.mozhi.reader.core.database.entity.AnnotationColors
 import com.mozhi.reader.core.database.entity.AnnotationEntity
 import com.mozhi.reader.core.database.entity.AnnotationStyle
@@ -95,8 +91,6 @@ class ReaderViewModel @Inject constructor(
     private val chapterSplitter: TxtChapterSplitter,
     private val tocRuleLoader: TxtTocRuleLoader,
     private val textReplacementRuleAgent: TextReplacementRuleAgent,
-    private val annotationScheduler: ProactiveAnnotationScheduler,
-    private val annotationNoticeComposer: ProactiveAnnotationNoticeComposer,
     private val chapterPresenter: ChineseChapterPresenter,
     private val chineseTextConverter: ChineseTextConverter,
     private val paragraphTranslations: ParagraphTranslationRepository,
@@ -137,7 +131,6 @@ class ReaderViewModel @Inject constructor(
     private var readingResumedAt: Long? = null
     private var previousPosition: ReaderPositionSnapshot? = null
     private var readerVisible = false
-    private var readerVisibilityEpoch = 0L
     private var enqueuedReadyChapter: Int? = null
     private var visibleReadJob: Job? = null
 
@@ -161,7 +154,6 @@ class ReaderViewModel @Inject constructor(
         observeLibraryState()
         observeAnnotationState()
         observeReadingPreferences()
-        observeAnnotationNotices()
         loadBook()
     }
 
@@ -208,35 +200,6 @@ class ReaderViewModel @Inject constructor(
             settingsRepository.settings.collect { settings ->
                 mutableState.update { it.copy(settings = settings) }
                 contentController.setTranslationsVisible(bookId in settings.bilingualBooks)
-            }
-        }
-    }
-
-    private fun observeAnnotationNotices() {
-        viewModelScope.launch {
-            settingsRepository.companionAutonomySettings.collect { autonomy ->
-                if (!autonomy.noticeActive) dismissAnnotationNotice()
-            }
-        }
-        viewModelScope.launch {
-            annotationScheduler.results.collect { result ->
-                if (result.bookId != bookId) return@collect
-                val epoch = readerVisibilityEpoch
-                val autonomy = settingsRepository.companionAutonomySettings.first()
-                if (result.personaId !in autonomy.annotationPersonasFor(settingsRepository.activePersonaId.first())) return@collect
-                val text = if (result.dailyBudgetExhausted) {
-                    if (!readerVisible || !autonomy.noticeActive) return@collect
-                    dailyAnnotationBudgetNotice(autonomy.annotationLimitsFor(bookId).dailyMax)
-                } else {
-                    if (!annotationNoticeEligible(autonomy, result.createdCount, readerVisible)) return@collect
-                    annotationNoticeComposer.compose(result, autonomy.annotationNotice) ?: return@collect
-                }
-                val latest = settingsRepository.companionAutonomySettings.first()
-                if (readerVisible && readerVisibilityEpoch == epoch && latest.noticeActive &&
-                    latest.annotationNotice == autonomy.annotationNotice &&
-                    result.personaId in latest.annotationPersonasFor(settingsRepository.activePersonaId.first())) {
-                    mutableState.update { it.copy(annotationNotice = ReaderAnnotationNotice(result, text)) }
-                }
             }
         }
     }
@@ -741,7 +704,6 @@ class ReaderViewModel @Inject constructor(
             contentController.positionChangeIsSequential &&
             previous.lastPageVisible
         ) {
-            annotationScheduler.onChapterCompleted(bookId, previous.chapterIndex)
         }
         enqueueReadyChapter()
         mutableState.update {
@@ -765,7 +727,6 @@ class ReaderViewModel @Inject constructor(
     override fun onReachedBookEnd() {
         if (reachedEnd) return
         reachedEnd = true
-        annotationScheduler.onChapterCompleted(bookId, contentController.chapterIndex)
         mutableState.update { it.copy(readingProgress = 1f) }
         progressSaveJob?.cancel()
         progressSaveJob = viewModelScope.launch {
@@ -780,12 +741,9 @@ class ReaderViewModel @Inject constructor(
     fun setReaderVisible(visible: Boolean) {
         if (readerVisible == visible) return
         readerVisible = visible
-        readerVisibilityEpoch++
-        if (visible) annotationScheduler.setReaderBook(bookId) else annotationScheduler.clearReaderBook(bookId)
         if (!visible) {
             enqueuedReadyChapter = null
             visibleReadJob?.cancel()
-            dismissAnnotationNotice()
         } else enqueueReadyChapter()
     }
 
@@ -795,15 +753,6 @@ class ReaderViewModel @Inject constructor(
         val chapter = contentController.chapterIndex
         if (enqueuedReadyChapter == chapter) return
         enqueuedReadyChapter = chapter
-        annotationScheduler.onChapterEntered(bookId, chapter)
-    }
-
-    fun dismissAnnotationNotice() {
-        mutableState.update { it.copy(annotationNotice = null) }
-    }
-
-    fun setCompanionSidePaneEnabled(enabled: Boolean) {
-        viewModelScope.launch { settingsRepository.setCompanionSidePaneEnabled(enabled) }
     }
 
     /** Only the page(s) actually displayed may expand spoiler scope, never prefetch or generation.
@@ -1921,7 +1870,6 @@ class ReaderViewModel @Inject constructor(
         contentHook = null
         if (paneHolderDelegate.isInitialized()) paneHolder.release()
         if (scrollPaneHolderDelegate.isInitialized()) scrollPaneHolder.release()
-        if (readerVisible) annotationScheduler.clearReaderBook(bookId)
         visibleReadJob?.cancel()
         progressSaveJob?.cancel()
     }

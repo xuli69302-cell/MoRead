@@ -5,9 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.mozhi.reader.ui.theme.isDarkTheme
 
-/** 全屏聊天页不在阅读纸色语境里，按应用主题构造一份 ReaderPalette 复用弹层组件。 */
+/** 弹层与对话、富文本预览不在阅读纸色语境里，按应用主题构造一份 ReaderPalette。 */
 @Composable
-internal fun companionChatPalette(): ReaderPalette {
+internal fun appDialogPalette(): ReaderPalette {
     val scheme = MaterialTheme.colorScheme
     val dark = isDarkTheme()
     return ReaderPalette(

@@ -18,6 +18,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+internal enum class AgentStepState { RUNNING, SUCCEEDED, FAILED }
+
+internal data class AgentExecutionStep(
+    val callId: String,
+    val toolName: String,
+    val displayName: String,
+    val state: AgentStepState,
+    val detail: String = "",
+    val arguments: String = "{}",
+    val resultPreview: String = ""
+)
+
 /** One selection-action invocation of the AI panel. */
 data class ReaderAiRequest(
     val action: SelectionAiAction,
