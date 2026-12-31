@@ -248,6 +248,10 @@ fun BookshelfScreen(
     val visibleBookIds = shelfEntries.flatMapTo(linkedSetOf()) { it.visibleBookIds }
     val onBookEntryClick: (ShelfEntry.Book) -> Unit = { entry ->
         if (state.isSelectionMode) viewModel.toggleSelection(entry.book.id)
+        else onOpenBook(entry.book.id)
+    }
+    val onBookDetailClick: (ShelfEntry.Book) -> Unit = { entry ->
+        if (state.isSelectionMode) viewModel.toggleSelection(entry.book.id)
         else onOpenBookDetail(entry.book.id, null)
     }
     val onCollectionEntryClick: (ShelfEntry.Collection) -> Unit = { entry ->
@@ -327,6 +331,7 @@ fun BookshelfScreen(
                             onSearchChange = viewModel::setSearchQuery,
                             onOpenBook = onOpenBook,
                             onBookEntryClick = onBookEntryClick,
+                            onBookDetailClick = onBookDetailClick,
                             onCollectionEntryClick = onCollectionEntryClick,
                             onLongPress = onLongPress,
                             collectionDragState = collectionDragState,
@@ -353,6 +358,7 @@ fun BookshelfScreen(
                             onSearchChange = viewModel::setSearchQuery,
                             onOpenBook = onOpenBook,
                             onBookEntryClick = onBookEntryClick,
+                            onBookDetailClick = onBookDetailClick,
                             onCollectionEntryClick = onCollectionEntryClick,
                             onLongPress = onLongPress,
                             collectionDragState = collectionDragState,
@@ -503,7 +509,8 @@ fun BookshelfScreen(
                 CollectionContentsSheet(
                     entry = entry,
                     gridColumns = state.gridColumns,
-                    onOpenBook = { bookId -> onOpenBookDetail(bookId, null) },
+                    onOpenBook = onOpenBook,
+                    onOpenBookDetail = { bookId -> onOpenBookDetail(bookId, null) },
                     onReorderBooks = { bookIds ->
                         viewModel.reorderCollectionBooks(entry.collection.id, bookIds)
                     },

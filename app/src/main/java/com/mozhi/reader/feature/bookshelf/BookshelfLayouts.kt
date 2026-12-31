@@ -92,6 +92,7 @@ internal fun BookGrid(
     onSearchChange: (String) -> Unit,
     onOpenBook: (Long) -> Unit,
     onBookEntryClick: (ShelfEntry.Book) -> Unit,
+    onBookDetailClick: (ShelfEntry.Book) -> Unit,
     onCollectionEntryClick: (ShelfEntry.Collection) -> Unit,
     onLongPress: (BookEntity, Rect) -> Unit,
     collectionDragState: ShelfCollectionDragState,
@@ -189,6 +190,7 @@ internal fun BookGrid(
                     selected = entry.book.id in state.selectedBookIds,
                     selectionMode = state.isSelectionMode,
                     onOpen = { onBookEntryClick(entry) },
+                    onOpenDetail = { onBookDetailClick(entry) },
                     onLongPress = { bounds -> onLongPress(entry.book, bounds) },
                     collectionDragState = collectionDragState,
                     onShelfDrop = onShelfDrop,
@@ -215,6 +217,7 @@ internal fun BookList(
     onSearchChange: (String) -> Unit,
     onOpenBook: (Long) -> Unit,
     onBookEntryClick: (ShelfEntry.Book) -> Unit,
+    onBookDetailClick: (ShelfEntry.Book) -> Unit,
     onCollectionEntryClick: (ShelfEntry.Collection) -> Unit,
     onLongPress: (BookEntity, Rect) -> Unit,
     collectionDragState: ShelfCollectionDragState,
@@ -303,6 +306,7 @@ internal fun BookList(
                     selected = entry.book.id in state.selectedBookIds,
                     selectionMode = state.isSelectionMode,
                     onOpen = { onBookEntryClick(entry) },
+                    onOpenDetail = { onBookDetailClick(entry) },
                     onLongPress = { bounds -> onLongPress(entry.book, bounds) },
                     collectionDragState = collectionDragState,
                     onShelfDrop = onShelfDrop,
@@ -327,6 +331,7 @@ private fun GridBookItem(
     selected: Boolean,
     selectionMode: Boolean,
     onOpen: () -> Unit,
+    onOpenDetail: () -> Unit,
     onLongPress: (Rect) -> Unit,
     collectionDragState: ShelfCollectionDragState,
     onShelfDrop: (BookEntity, ShelfDrop) -> Unit,
@@ -375,6 +380,7 @@ private fun GridBookItem(
                 state = collectionDragState,
                 onDrop = onShelfDrop,
                 onLongPressOnly = onLongPress,
+                onCoverLongPress = onOpenDetail,
                 reorderActions = reorderActions
             )
     ) {
@@ -385,6 +391,7 @@ private fun GridBookItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.69f)
+                    .testTag("book-cover")
                     .onGloballyPositioned {
                         coverBounds = it.boundsInRoot()
                     }
@@ -399,21 +406,23 @@ private fun GridBookItem(
                 )
             }
         }
-        Text(
-            text = book.title,
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 9.dp)
-        )
-        Text(
-            text = book.author.ifBlank { "未知作者" },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp)
-        )
+        Column(modifier = Modifier.testTag("book-title").clickable(onClick = onOpenDetail)) {
+            Text(
+                text = book.title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 9.dp)
+            )
+            Text(
+                text = book.author.ifBlank { "未知作者" },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
     }
 }
 
@@ -424,6 +433,7 @@ private fun ListBookItem(
     selected: Boolean,
     selectionMode: Boolean,
     onOpen: () -> Unit,
+    onOpenDetail: () -> Unit,
     onLongPress: (Rect) -> Unit,
     collectionDragState: ShelfCollectionDragState,
     onShelfDrop: (BookEntity, ShelfDrop) -> Unit,
@@ -475,6 +485,7 @@ private fun ListBookItem(
                 state = collectionDragState,
                 onDrop = onShelfDrop,
                 onLongPressOnly = onLongPress,
+                onCoverLongPress = onOpenDetail,
                 reorderActions = reorderActions
             )
     ) {
@@ -486,6 +497,7 @@ private fun ListBookItem(
                 book = book,
                 modifier = Modifier
                     .size(width = 68.dp, height = 96.dp)
+                    .testTag("book-cover")
                     .onGloballyPositioned {
                         coverBounds = it.boundsInRoot()
                     }
@@ -504,33 +516,35 @@ private fun ListBookItem(
                     .weight(1f)
                     .padding(horizontal = 14.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (book.isPinned) {
-                        Icon(
-                            imageVector = Icons.Outlined.PushPin,
-                            contentDescription = "已置顶",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .size(13.dp)
-                                .padding(end = 1.dp)
+                Column(modifier = Modifier.testTag("book-title").clickable(onClick = onOpenDetail)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (book.isPinned) {
+                            Icon(
+                                imageVector = Icons.Outlined.PushPin,
+                                contentDescription = "已置顶",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .size(13.dp)
+                                    .padding(end = 1.dp)
+                            )
+                            Spacer(Modifier.width(5.dp))
+                        }
+                        Text(
+                            book.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(Modifier.width(5.dp))
                     }
                     Text(
-                        book.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        book.author.ifBlank { "未知作者" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
-                Text(
-                    book.author.ifBlank { "未知作者" },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
                 if (!tablet) {
                 Text(
                     progressText(book, readSpan),

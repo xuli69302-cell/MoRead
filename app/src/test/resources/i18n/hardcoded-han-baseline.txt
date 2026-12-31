@@ -13,7 +13,7 @@ feature/bookshelf/BookshelfHeader.kt	36
 feature/bookshelf/BookshelfLayouts.kt	21
 feature/bookshelf/BookshelfScreen.kt	15
 feature/bookshelf/BookshelfViewModel.kt	31
-feature/bookshelf/ShelfCollectionDrag.kt	3
+feature/bookshelf/ShelfCollectionDrag.kt	4
 feature/bookshelf/ShelfOrganizationComponents.kt	28
 feature/bookshelf/TabletBookshelfComponents.kt	13
 feature/bookshelf/manage/ShelfGroupScreen.kt	27

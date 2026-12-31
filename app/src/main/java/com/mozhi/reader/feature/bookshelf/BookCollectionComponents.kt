@@ -372,6 +372,7 @@ internal fun CollectionContentsSheet(
     entry: ShelfEntry.Collection,
     gridColumns: Int,
     onOpenBook: (Long) -> Unit,
+    onOpenBookDetail: (Long) -> Unit,
     onReorderBooks: (List<Long>) -> Unit,
     onRemoveBook: (Long) -> Unit,
     onRename: () -> Unit,
@@ -545,9 +546,9 @@ internal fun CollectionContentsSheet(
                                     enabled = true,
                                     pinnableContainer = pinnableContainer,
                                     state = memberDragState,
-                                    onDrop = onMemberDrop,
-                                    onLongPressOnly = { memberMenuBookId = book.id },
-                                    reorderActions = reorderActions
+                                onDrop = onMemberDrop,
+                                onLongPressOnly = { onOpenBookDetail(book.id) },
+                                reorderActions = reorderActions
                                 )
                         ) {
                             Box {
