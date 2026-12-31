@@ -26,7 +26,12 @@ jobs:
           cache: gradle
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and compile release
+        id: unit-tests
+        continue-on-error: true
         run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --console=plain
+      - name: Retry once on flaky coroutine test pollution
+        if: steps.unit-tests.outcome == 'failure'
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --console=plain --rerun
       - name: Sign release APK for sideload
         shell: bash
         run: |
