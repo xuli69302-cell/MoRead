@@ -41,8 +41,8 @@ class BookshelfCoverActionsTest {
                 val drag = remember { ShelfCollectionDragState() }
                 val state = BookshelfUiState(books = listOf(book), allBooks = listOf(book), totalBooks = 1)
                 val entry = ShelfEntry.Book(book)
-                val onOpen = { readerOpens++ }
-                val onDetail = { detailOpens++ }
+                val onOpen: () -> Unit = { readerOpens++ }
+                val onDetail: () -> Unit = { detailOpens++ }
                 val onLongPress: (BookEntity, androidx.compose.ui.geometry.Rect) -> Unit = { _, _ -> quickActions++ }
                 val common = BookshelfLayoutsArgs(
                     state = state,
@@ -122,7 +122,7 @@ class BookshelfCoverActionsTest {
     private fun longPress(tag: String) {
         compose.onNodeWithTag(tag).performTouchInput {
             down(center)
-            delay(650)
+            Thread.sleep(650)
             up()
         }
         compose.waitForIdle()
