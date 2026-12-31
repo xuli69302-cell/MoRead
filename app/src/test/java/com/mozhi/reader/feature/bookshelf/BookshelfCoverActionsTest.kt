@@ -1,6 +1,7 @@
 package com.mozhi.reader.feature.bookshelf
 
 import android.app.Application
+import android.os.Looper
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,8 +15,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class, qualifiers = "w411dp-h891dp-mdpi")
@@ -120,9 +123,15 @@ class BookshelfCoverActionsTest {
     )
 
     private fun longPress(tag: String) {
-        compose.onNodeWithTag(tag, useUnmergedTree = true).performTouchInput {
+        val node = compose.onNodeWithTag(tag, useUnmergedTree = true)
+        node.performTouchInput {
             down(center)
-            Thread.sleep(650)
+            advanceEventTime(600)
+        }
+        // 推进 Robolectric 主 Looper 时钟，让长按超时协程在松手前触发；Thread.sleep 不会推进虚拟时钟。
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
+        compose.mainClock.advanceTimeBy(600)
+        node.performTouchInput {
             up()
         }
         compose.waitForIdle()
