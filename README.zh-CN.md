@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/xuli69302-cell/MoRead/actions"><img src="https://img.shields.io/badge/build-GitHub%20Actions-0a0a0a" alt="CI Build" /></a>
+  <a href="https://github.com/xuli69302-cell/MoRead/releases/latest"><img src="https://img.shields.io/github/v/release/xuli69302-cell/MoRead?label=%E4%B8%8B%E8%BD%BD&color=0a0a0a" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-0a0a0a" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a" alt="License GPL-3.0" />
 </p>
@@ -61,9 +62,11 @@
 
 ### 直接安装
 
-1. 打开本仓库的 [Actions 页面](https://github.com/xuli69302-cell/MoRead/actions)，进入最新一次构建成功的 **Android CI** 记录。
-2. 在页面底部 Artifacts 中下载 `local-reader-release-apk`（解压后得到已签名的 `local-reader-sideload.apk`）。
-3. 安装到 Android 8.0（API 26）及以上设备即可。因包名为 `com.mozhi.reader.local`，不会覆盖已安装的上游原版 MoRead。
+**方式一（推荐）**：直接前往 [Releases 下载页](https://github.com/xuli69302-cell/MoRead/releases/latest)，下载 `MoRead-Local-1.6.0-universal.apk`（安卓通用包，包含 arm64 / arm / x86 / x86_64 全部架构，约 24.4 MB）。
+
+**方式二（最新 CI 构建）**：打开本仓库的 [Actions 页面](https://github.com/xuli69302-cell/MoRead/actions)，进入最新一次构建成功的 **Android CI** 记录，在底部 Artifacts 下载 `local-reader-release-apk`。
+
+安装到 Android 8.0（API 26）及以上设备即可。包名为 `com.mozhi.reader.local`，不会覆盖已安装的上游原版 MoRead；签名说明详见 [Releases 页面](https://github.com/xuli69302-cell/MoRead/releases/tag/1.6.0-local)。
 
 ### 本地编译
 
