@@ -111,7 +111,7 @@ class AudiobookProductionWorker(
         )
         return NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("墨知正在制作有声书")
+            .setContentTitle("本地阅读正在制作有声书")
             .setContentText(message)
             .setContentIntent(pendingIntent)
             .setOnlyAlertOnce(true)

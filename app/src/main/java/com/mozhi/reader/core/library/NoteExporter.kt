@@ -76,11 +76,11 @@ class NoteExporter @Inject constructor(
                     context.contentResolver.openOutputStream(uri)?.use { out ->
                         out.write(markdown.toByteArray(Charsets.UTF_8))
                     } ?: return@runCatching null
-                    "Documents/墨知/$fileName"
+                    "Documents/本地阅读/$fileName"
                 } else {
                     val dir = File(
                         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
-                        "墨知"
+                        "本地阅读"
                     ).apply { mkdirs() }
                     val file = File(dir, fileName)
                     file.writeText(markdown, Charsets.UTF_8)

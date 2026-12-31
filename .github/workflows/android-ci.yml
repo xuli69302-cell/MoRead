@@ -42,13 +42,13 @@ jobs:
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
             --ks .ci-sideload.jks --ks-key-alias sideload \
             --ks-pass pass:sideload123 --key-pass pass:sideload123 \
-            --out app/build/outputs/apk/release/moread-arm64-sideload.apk \
+            --out app/build/outputs/apk/release/local-reader-sideload.apk \
             app/build/outputs/apk/release/app-release-aligned.apk
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: moread-release-sideload-apk
-          path: app/build/outputs/apk/release/moread-arm64-sideload.apk
+          name: local-reader-release-apk
+          path: app/build/outputs/apk/release/local-reader-sideload.apk
           retention-days: 14
       - name: Upload test diagnostics
         if: ${{ !cancelled() }}

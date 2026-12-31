@@ -120,7 +120,7 @@ class WebDavBackupWorker(
         )
         return NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("墨知 WebDAV 备份")
+            .setContentTitle("本地阅读 WebDAV 备份")
             .setContentText(phase)
             .setContentIntent(pendingIntent)
             .setOnlyAlertOnce(true)

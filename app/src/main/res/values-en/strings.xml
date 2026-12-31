@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MoRead</string>
+    <string name="app_name">Local Reader</string>
     <string name="book_action_unfinish">Unmark as finished</string>
     <string name="book_action_finish">Mark as finished</string>
     <string name="book_action_unread">Mark as unread</string>
@@ -145,14 +145,14 @@
     <string name="settings_nav_style_hint">Choose a floating capsule or a bottom bar. Tablets keep the sidebar.</string>
     <string name="settings_shape_style">Shape &amp; density</string>
     <string name="settings_shape_style_hint">Larger corners and controls, or the familiar standard sizes</string>
-    <string name="settings_about_app_name">MoRead</string>
+    <string name="settings_about_app_name">Local Reader</string>
     <string name="settings_about_version">Version %1$s (build %2$d)</string>
     <string name="settings_about_repository">Open-source repository</string>
     <string name="settings_about_repository_open">Open GitHub repository</string>
     <string name="settings_about_privacy">Privacy</string>
     <string name="settings_about_privacy_body">Reading data, bookmarks and chats are stored on this device. API keys are encrypted and are only sent to the providers you configure when you make a request.</string>
     <string name="settings_about_license">Open-source license</string>
-    <string name="settings_about_license_body">MoRead is open source under GPL-3.0 and builds on open-source work such as the Readium Kotlin Toolkit and Legado chapter rules. See the open-source repository for the full list.</string>
+    <string name="settings_about_license_body">Local Reader is a fork of the open-source MoRead (GPL-3.0), which builds on the Readium Kotlin Toolkit and Legado chapter rules. See the open-source repository for the full list.</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_hint">The English translation is still in progress. Untranslated text appears in Chinese.</string>
     <string name="settings_language_system">System</string>
@@ -162,7 +162,7 @@
     <string name="dictionary_import_busy">A dictionary is being imported. Open another file after it finishes.</string>
     <string name="font_read_failed">Could not read the font: %1$s</string>
     <string name="font_import_confirm_title">Import font?</string>
-    <string name="font_import_confirm_body">MoRead found the font file %1$s. Confirm to import it and use it for reading.</string>
+    <string name="font_import_confirm_body">Local Reader found the font file %1$s. Confirm to import it and use it for reading.</string>
     <string name="font_import_name">Font name</string>
     <string name="font_import_apply">Import and apply</string>
     <string name="vocabulary_search_placeholder">Search words, definitions or glosses</string>
@@ -683,7 +683,7 @@
     <!-- MOBI / KF8 导入 -->
     <string name="import_supported_formats">Supported formats: TXT, EPUB, Markdown, HTML and DRM-free MOBI / AZW3</string>
     <string name="import_multiple_formats">Select multiple TXT / EPUB / Markdown / HTML / MOBI / AZW3 files</string>
-    <string name="shelf_import_formats_hint">Import TXT, EPUB, Markdown, HTML or DRM-free MOBI / AZW3. MoRead organizes chapters and saves them on this device.</string>
+    <string name="shelf_import_formats_hint">Import TXT, EPUB, Markdown, HTML or DRM-free MOBI / AZW3. Local Reader organizes chapters and saves them on this device.</string>
     <string name="shelf_empty_formats_hint">Supports TXT, EPUB, Markdown, HTML and DRM-free MOBI / AZW3. Reading data, bookmarks and character chat context are stored on this device first.</string>
     <string name="import_lan_formats_hint">Supports TXT / EPUB (200 MB each), Markdown / HTML (32 MiB each), and DRM-free MOBI / AZW3 (256 MiB each). Files are cached first; choose Import all when ready.</string>
     <string name="import_folder_no_supported_files">No TXT, EPUB, Markdown, HTML, MOBI or AZW3 files were found in this folder</string>

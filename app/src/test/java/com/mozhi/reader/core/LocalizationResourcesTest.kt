@@ -25,7 +25,7 @@ class LocalizationResourcesTest {
     @Test
     fun englishSelectsLocalizedBookActionsBookmarksAndImportMessages() {
         val context = context("en-US")
-        assertEquals("MoRead", context.getString(R.string.app_name))
+        assertEquals("Local Reader", context.getString(R.string.app_name))
         assertEquals("Remove from shelf", context.getString(R.string.book_action_remove))
         assertEquals("Release to bookmark", context.getString(R.string.reader_bookmark_release))
         assertEquals("Generating EPUB", context.getString(R.string.import_generating_epub))
@@ -46,7 +46,7 @@ class LocalizationResourcesTest {
     @Test
     fun unsupportedLocalesUseTheCompleteDefaultResourceSet() {
         val context = context("fr-FR")
-        assertEquals("墨知", context.getString(R.string.app_name))
+        assertEquals("本地阅读", context.getString(R.string.app_name))
         assertEquals("移除书架", context.getString(R.string.book_action_remove))
         assertEquals("已添加书签", context.getString(R.string.reader_bookmark_added))
         assertEquals("正在整理书籍", context.getString(R.string.import_preparing))

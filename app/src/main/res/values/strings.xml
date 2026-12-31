@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">墨知</string>
+    <string name="app_name">本地阅读</string>
     <!-- Language names are shown in their own language in every locale. -->
     <string name="language_name_simplified_chinese" translatable="false">简体中文</string>
     <string name="language_name_english" translatable="false">English</string>
@@ -147,7 +147,7 @@
     <string name="settings_nav_style_hint">选择悬浮胶囊或贴底导航条，平板继续使用侧栏</string>
     <string name="settings_shape_style">形状与密度</string>
     <string name="settings_shape_style_hint">舒展使用更大的圆角与控件，标准保持熟悉的尺寸</string>
-    <string name="settings_about_app_name">墨知 MoRead</string>
+    <string name="settings_about_app_name">本地阅读</string>
     <string name="settings_about_version">版本 %1$s（构建 %2$d）</string>
     <string name="settings_about_repository">开源仓库</string>
     <string name="settings_about_repository_open">打开 GitHub 仓库</string>
@@ -164,7 +164,7 @@
     <string name="dictionary_import_busy">词典正在导入，请完成后再打开另一个文件</string>
     <string name="font_read_failed">字体读取失败：%1$s</string>
     <string name="font_import_confirm_title">确认导入字体</string>
-    <string name="font_import_confirm_body">墨知识别到字体文件 %1$s，确认后将导入并用于阅读。</string>
+    <string name="font_import_confirm_body">本地阅读识别到字体文件 %1$s，确认后将导入并用于阅读。</string>
     <string name="font_import_name">字体名称</string>
     <string name="font_import_apply">导入并应用</string>
     <string name="vocabulary_search_placeholder">搜索字词、释义或标注</string>
@@ -678,7 +678,7 @@
     <!-- MOBI / KF8 导入 -->
     <string name="import_supported_formats">支持 TXT、EPUB、Markdown、HTML 及无 DRM 的 MOBI / AZW3 文件</string>
     <string name="import_multiple_formats">支持多选 TXT / EPUB / Markdown / HTML / MOBI / AZW3</string>
-    <string name="shelf_import_formats_hint">导入 TXT、EPUB、Markdown、HTML 或无 DRM 的 MOBI / AZW3，墨知会整理章节并保存在本机。</string>
+    <string name="shelf_import_formats_hint">导入 TXT、EPUB、Markdown、HTML 或无 DRM 的 MOBI / AZW3，本地阅读会整理章节并保存在本机。</string>
     <string name="shelf_empty_formats_hint">支持 TXT、EPUB、Markdown、HTML 及无 DRM 的 MOBI / AZW3。阅读数据、书签和角色对话上下文优先保存在本机。</string>
     <string name="import_lan_formats_hint">支持 TXT / EPUB（单个 200 MB）、Markdown / HTML（单个 32 MiB）及无 DRM 的 MOBI / AZW3（单个 256 MiB）。文件先保存在缓存，确认后按「全部导入书架」。</string>
     <string name="import_folder_no_supported_files">这个文件夹里没有 TXT、EPUB、Markdown、HTML、MOBI 或 AZW3 文件</string>
