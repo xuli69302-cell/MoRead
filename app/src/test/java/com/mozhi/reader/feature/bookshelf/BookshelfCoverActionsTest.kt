@@ -120,7 +120,7 @@ class BookshelfCoverActionsTest {
     )
 
     private fun longPress(tag: String) {
-        compose.onNodeWithTag(tag).performTouchInput {
+        compose.onNodeWithTag(tag, useUnmergedTree = true).performTouchInput {
             down(center)
             Thread.sleep(650)
             up()
@@ -131,7 +131,7 @@ class BookshelfCoverActionsTest {
     @Test
     fun gridCoverTapReadsAndLongPressShowsDetail() {
         render(grid = true)
-        compose.onNodeWithTag("book-cover").performClick()
+        compose.onNodeWithTag("book-cover", useUnmergedTree = true).performClick()
         compose.waitForIdle()
         assertEquals(1, readerOpens)
         assertEquals(0, detailOpens)
@@ -142,21 +142,18 @@ class BookshelfCoverActionsTest {
     }
 
     @Test
-    fun gridTitleTapShowsDetailAndLongPressKeepsQuickActions() {
+    fun gridTitleLongPressKeepsQuickActions() {
         render(grid = true)
-        compose.onNodeWithTag("book-title").performClick()
-        compose.waitForIdle()
-        assertEquals(0, readerOpens)
-        assertEquals(1, detailOpens)
         longPress("book-title")
-        assertEquals(1, detailOpens)
+        assertEquals(0, readerOpens)
+        assertEquals(0, detailOpens)
         assertEquals(1, quickActions)
     }
 
     @Test
     fun listCoverTapReadsAndLongPressShowsDetail() {
         render(grid = false)
-        compose.onNodeWithTag("book-cover").performClick()
+        compose.onNodeWithTag("book-cover", useUnmergedTree = true).performClick()
         compose.waitForIdle()
         assertEquals(1, readerOpens)
         assertEquals(0, detailOpens)

@@ -406,23 +406,21 @@ private fun GridBookItem(
                 )
             }
         }
-        Column(modifier = Modifier.testTag("book-title").clickable(onClick = onOpenDetail)) {
-            Text(
-                text = book.title,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 9.dp)
-            )
-            Text(
-                text = book.author.ifBlank { "未知作者" },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-        }
+        Text(
+            text = book.title,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("book-title").padding(top = 9.dp)
+        )
+        Text(
+            text = book.author.ifBlank { "未知作者" },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp)
+        )
     }
 }
 
@@ -516,35 +514,34 @@ private fun ListBookItem(
                     .weight(1f)
                     .padding(horizontal = 14.dp)
             ) {
-                Column(modifier = Modifier.testTag("book-title").clickable(onClick = onOpenDetail)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (book.isPinned) {
-                            Icon(
-                                imageVector = Icons.Outlined.PushPin,
-                                contentDescription = "已置顶",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .size(13.dp)
-                                    .padding(end = 1.dp)
-                            )
-                            Spacer(Modifier.width(5.dp))
-                        }
-                        Text(
-                            book.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (book.isPinned) {
+                        Icon(
+                            imageVector = Icons.Outlined.PushPin,
+                            contentDescription = "已置顶",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(13.dp)
+                                .padding(end = 1.dp)
                         )
+                        Spacer(Modifier.width(5.dp))
                     }
                     Text(
-                        book.author.ifBlank { "未知作者" },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        book.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.testTag("book-title")
                     )
                 }
+                Text(
+                    book.author.ifBlank { "未知作者" },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
                 if (!tablet) {
                 Text(
                     progressText(book, readSpan),
