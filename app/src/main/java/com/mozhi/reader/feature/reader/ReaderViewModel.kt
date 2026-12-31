@@ -29,6 +29,8 @@ import com.mozhi.reader.core.datastore.ReaderSettingsRepository
 import com.mozhi.reader.core.datastore.ReaderTextReplacementRule
 import com.mozhi.reader.core.datastore.ReaderTheme
 import com.mozhi.reader.core.datastore.ReaderThemeSlot
+import com.mozhi.reader.core.datastore.ReaderTypographyPreset
+import com.mozhi.reader.core.datastore.ReaderTypographyTransfer
 import com.mozhi.reader.core.datastore.chineseConversionModeFor
 import com.mozhi.reader.core.datastore.validationError
 import com.mozhi.reader.core.library.AnnotationRepository
@@ -1517,6 +1519,28 @@ class ReaderViewModel @Inject constructor(
         viewModelScope.launch {
             if (!settingsRepository.updateBoundTypography(bookId, slot) { it.copy(titleStyle = value) })
                 settingsRepository.setTitleStyle(value)
+        }
+    }
+
+    /** 应用导入的排版配置：写入当前书/日夜绑定的主题排版，并同步全局翻页方式与动画。 */
+    fun applyImportedTypography(
+        preset: ReaderTypographyPreset,
+        slot: ReaderThemeSlot,
+        appliedTemplate: String,
+        defaultName: String
+    ) {
+        viewModelScope.launch {
+            val fontLibrary = settingsRepository.settings.first().fontLibrary
+            val notes = mutableListOf<String>()
+            settingsRepository.updateBoundTypography(bookId, slot) { theme ->
+                ReaderTypographyTransfer.applyToTheme(theme, preset, fontLibrary, notes)
+            }
+            preset.pageMode?.let { settingsRepository.setPageMode(it) }
+            preset.pageTurnAnimation?.let { settingsRepository.setPageTurnAnimation(it) }
+            val resolvedName = preset.name?.takeIf { it.isNotBlank() } ?: defaultName
+            val baseMessage = appliedTemplate.replace("%1\$s", resolvedName)
+            val message = if (notes.isEmpty()) baseMessage else "$baseMessage (${notes.first()})"
+            eventChannel.send(ReaderEvent.ShowMessage(message))
         }
     }
 
