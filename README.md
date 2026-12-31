@@ -1,114 +1,85 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="112" alt="MoRead icon" />
+  <img src="docs/images/icon.png" width="112" alt="MoRead 图标" />
 </p>
 
-<h1 align="center">MoRead · 墨知</h1>
-
-<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
-
-<p align="center">A minimal, native Android reader for local books, with a customizable AI reading companion.</p>
+<h1 align="center">本地阅读 · MoRead 纯本地分支</h1>
 
 <p align="center">
-  <a href="https://github.com/ovo066/MoRead/releases"><img src="https://img.shields.io/github/v/release/ovo066/MoRead?label=Download&color=0a0a0a" alt="Latest release" /></a>
+  <a href="https://github.com/xuli69302-cell/MoRead/actions"><img src="https://img.shields.io/badge/build-GitHub%20Actions-0a0a0a" alt="CI Build" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-0a0a0a" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a" alt="License GPL-3.0" />
 </p>
 
-MoRead is a local-first reading app with no account requirement or analytics. Import your own books and, optionally, connect directly to an AI provider using your own API key (BYOK)—there is no MoRead proxy server. Without a network connection or API key, it remains a fully usable offline reader.
+## 项目来源（请先阅读）
 
-> **App language:** the interface is currently primarily Chinese. You can switch to English under Settings → Reading & appearance → Language (or the system app-language setting on Android 13+), but only part of the UI is translated so far and the rest still appears in Chinese. See the [localization guide](docs/LOCALIZATION.md) to help translate.
+本仓库是 **墨知 MoRead** 的 **Fork / 二次修改分支**，**项目原创者及上游维护者为 [ovo066](https://github.com/ovo066)**：
 
-## Screenshots
+- **上游原项目仓库**：[https://github.com/ovo066/MoRead](https://github.com/ovo066/MoRead)
+- **本仓库地址**：[https://github.com/xuli69302-cell/MoRead](https://github.com/xuli69302-cell/MoRead)（GitHub Fork，上游原版代码与版权归 ovo066 及上游各贡献者所有）
+- **上游原版说明文档**：[上游 README.md](https://github.com/ovo066/MoRead/blob/main/README.md) · [上游简体中文说明](https://github.com/ovo066/MoRead/blob/main/README.zh-CN.md)
 
-These are direct app screenshots from an Android emulator at **1080 × 2280, portrait**. The books contain original sample text. Chats and annotations are preset demo data, **not results from live model testing**.
+原版 MoRead 是一款“本地优先、可选接入 AI 伴读（BYOK）”的 Android 阅读器。本仓库在保留上游本地阅读核心能力的基础上，**删掉了伴读 AI 与「智能服务」相关功能**，做成一个不依赖云端大模型的纯本地阅读器。
+
+修改过程使用了 AI 辅助完成。本分支遵循与上游一致的 **GPL-3.0** 开源许可证（见仓库内 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），源码公开可自由查看与修改。
+
+## 本分支与上游的区别
+
+| 项目 | 上游原版 ovo066/MoRead | 本仓库（本地阅读分支） |
+| --- | --- | --- |
+| 应用名称 | 墨知 / MoRead | **本地阅读** |
+| 包名（applicationId） | `com.mozhi.reader` | `com.mozhi.reader.local`（与上游不同，**可与原版同时安装、互不覆盖**） |
+| 伴读 AI（角色对话、段落陪读讨论等） | 有 | **已移除** |
+| 设置中的「智能服务」入口 | 有 | **已移除**（仅保留阅读、数据、应用三类本地设置） |
+| 其他 AI 界面（主动批注设置、GenUI 卡片、模型/AI 伴读测试等） | 有 | **已清理移除**（累计删减约 4.8 万行代码与对应测试） |
+| 书架封面交互 | 点击进入详情/原逻辑 | **单击封面直接进阅读；长按封面进书籍详情；长按书名/作者保留快捷操作菜单**；拖拽排序与多选保持不变 |
+| 安装包获取 | 上游 Releases | 通过本仓库 [GitHub Actions](https://github.com/xuli69302-cell/MoRead/actions) 自动构建并上传签名 APK |
+
+> 注意：分支 `main` 首页说明对应本分支的目标形态；正在审查合并中的代码分支为 `cleanup-ai-settings`（PR #1），合并后 `main` 代码即与本说明完全同步。
+
+## 保留的主要功能（纯本地阅读）
+
+- **多格式书籍导入**：TXT、EPUB、Markdown、HTML 以及无 DRM 的 MOBI / AZW3（导入时本地转换为 EPUB，全程不联网）；自动编码识别、基于 Legado 规则集的正则章节切分、自定义章节规则与导入预览、重复书籍检测。
+- **原生阅读排版与翻页**：经典/现代卷页、覆盖、滑动等翻页动画；EPUB CSS、表格、浮动与图片排版，竖排与竖排标点支持；字号、行距、页边距、字体库、浅色/深色主题与三色阅读配色自定义；无封面书籍自动生成文字封面；简繁转换并保持阅读进度。
+- **书签、划线与笔记回顾**：文本选择手柄、多种划线样式、段落批注、书签、书内搜索；分页模式下拉快速加书签；「划线与笔记回顾」支持按书筛选、卡片浏览、管理与导出摘录。
+- **本地词典与语言学习**：离线 MDX / MDD 词典（含配套 CSS、字体和图片），点选查词、生词收藏与学习语言设置。
+- **听书朗读与统计**：听书朗读（含系统 TTS 语音引擎），逐句高亮、自动翻页/切章与通知栏播放控制；阅读时长与热力图统计。
+- **书架整理与大屏适配**：分组、合集、置顶、阅读状态筛选、拖拽排序与长按合并/换位、多选批量操作；自适应手机/平板网格、双页并排与设置侧栏。
+- **数据与隐私**：无账号、无广告、无使用行为追踪；本地书籍在无网络环境下完整可用；支持本地数据备份与存储管理。仅在用户主动配置并使用可选的外部朗读/接口功能时才会发起对应网络请求。
+
+## 界面示意
+
+以下书架与阅读界面截图沿用自上游仓库（界面布局基本一致；截图中如含上游原版文案，以实际「本地阅读」界面为准，伴读入口已移除）：
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/screenshot-bookshelf.png" width="360" alt="Bookshelf with a continue-reading card, book grid, and bottom navigation" /><br /><b>Bookshelf</b> · Continue reading and organize books</td>
-    <td align="center" width="50%"><img src="docs/images/screenshot-reader.png" width="360" alt="Reader with highlights, wavy underlines, and straight underlines" /><br /><b>Reader</b> · Spacious typography and three annotation styles</td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><img src="docs/images/screenshot-companion.png" width="360" alt="AI companion showing a sample conversation about the current chapter" /><br /><b>AI companion</b> · Discuss your book with a character</td>
-    <td align="center" width="50%"><img src="docs/images/screenshot-annotation.png" width="360" alt="Paragraph discussion with character comments and a reply entry" /><br /><b>Paragraph discussion</b> · Start a conversation from a passage</td>
+    <td align="center" width="50%"><img src="docs/images/screenshot-bookshelf.png" width="360" alt="书架" /><br /><b>书架</b> · 继续阅读、网格与布局整理</td>
+    <td align="center" width="50%"><img src="docs/images/screenshot-reader.png" width="360" alt="阅读器" /><br /><b>阅读器</b> · 排版与划线批注</td>
   </tr>
 </table>
 
-## Features
+## 下载安装与自行编译
 
-This list describes the current source tree. For features in a packaged release, check its release notes.
+### 直接安装
 
-### Reading
+1. 打开本仓库的 [Actions 页面](https://github.com/xuli69302-cell/MoRead/actions)，进入最新一次构建成功的 **Android CI** 记录。
+2. 在页面底部 Artifacts 中下载 `local-reader-release-apk`（解压后得到已签名的 `local-reader-sideload.apk`）。
+3. 安装到 Android 8.0（API 26）及以上设备即可。因包名为 `com.mozhi.reader.local`，不会覆盖已安装的上游原版 MoRead。
 
-- **Automatic reading:** adjustable continuous scrolling or timed page turns, with a compact reader control sheet and explicit pause behavior.
-- **Chapter outlines:** open **Contents → Outline** to save coherent chapter recaps with expandable source evidence. Chapters generate independently, with up to two model requests at a time; the navigation panel keeps its position while scrolling or switching tabs.
-- **Whole-book characters:** the adjacent **Characters** tab offers quick research or a full scan, including unread chapters after confirmation. Stop and resume extraction, search saved character cards, and open their source passages.
+### 本地编译
 
-- **Book import:** TXT and EPUB, plus Markdown, HTML and DRM-free MOBI / AZW3 (converted to EPUB on import, with no network access). Automatic encoding detection, regex-based chapter splitting using Legado’s rule set, a preview with customizable chapter rules, and duplicate detection. Font, image, and persona-card imports also detect duplicates.
-- **Native rendering:** classic and modern page-curl, cover, and slide animations; EPUB parsing and layout for supported CSS, block/inline content, floats, tables, backgrounds, and images. Includes text-selection handles, paragraph annotations and comments, bookmarks, and in-book search.
-- **EPUB typography:** right-to-left vertical writing with vertical punctuation, text selection, and page turns; supported CSS gradients, borders, text shadows, and positioned elements.
-- **Quick bookmarks:** in paginated mode, pull down until the release cue appears, then release to add a bookmark. Repeating the gesture never removes an existing bookmark. It is disabled in continuous vertical scrolling mode.
-- **Typography and themes:** font size, line spacing, margins, light/dark themes, custom three-color reading palettes, and generated vertical-text covers for books without artwork.
-- **Reading tools:** local MDX/MDD dictionaries with companion CSS, fonts, and images; selection lookup, saved vocabulary, and optional multilingual reading with paragraph translation, glosses, and phonetics. Set learning and translation languages, customize tap zones, physical page-turn keys, heading styles, and gradient or image highlighting; preview text cleanup before applying.
-- **Highlights and notes review:** filter by books, companions, and content; browse cards or full-screen excerpts, manage multiple records at once, invite companion commentary and co-writing, and export with reusable share templates.
-- **Continuous read-aloud:** system TTS or cloud AI TTS, sentence highlighting, automatic page/chapter advancement, and notification playback controls.
-- **Library organization:** groups, collections, drag-to-reorder, pinning, and reading states. Collection targets stay in place while a book is dragged into them; long-press menus adapt to available space and appear above the bottom navigation. Simplified/Traditional Chinese conversion preserves reading position.
-- **Large-screen support:** adaptive bookshelf grids, settings and conversation sidebars, split book-detail and audiobook views, optional two-page spreads, and side-by-side reading and companion chat.
-- **Reading statistics:** all-time, yearly, monthly, weekly, and daily views with large heatmaps, a book-cover calendar, reading timelines, time-of-day analysis, and colorful tag/author clouds. See consecutive reading days for each book and open a date for its full reading record. Choose and reorder widgets; export notes as Markdown.
+```bash
+# 环境要求：JDK 21、Android SDK 37
+./gradlew assembleRelease
+```
 
-### AI companion · bring your own API key
+产物位于 `app/build/outputs/apk/release/`。运行单元测试：
 
-- **Library companion:** talk without picking a book first, search across local books on demand, and verify citations in the original text. Edit messages, branch a conversation, regenerate a reply, or retry an interrupted turn. Bookshelf organization proposals require confirmation.
-- **Optional reranking:** assign a dedicated rerank model to reorder retrieved evidence. Input size and time are bounded, unread text is excluded, and failures keep the original retrieval order. Leaving it unassigned makes no rerank requests.
+```bash
+./gradlew testDebugUnitTest
+```
 
-- **Four streaming protocols:** OpenAI-compatible, OpenAI Responses, Claude, and Gemini. Assign chat, embedding, speech, and image models independently, including from the same provider. Base URLs support HTTPS and trusted local-network HTTP.
-- **Character cards:** import SillyTavern PNG/JSON cards, world books, and custom avatars.
-- **Reading agent:** understands the current chapter and reading progress, locates chapters through the volume/part table of contents, retrieves source text using vector and lexical search, and reads back existing highlights, notes, and the plot summary.
-- **Companion actions:** annotate passages, create or update notes, maintain a single rolling plot summary, generate illustrations, and read text aloud. Separate settings control the character’s write permissions.
-- **Spoiler boundaries:** companion conversations and chapter outlines respect your reading progress. Whole-book character extraction has a separate confirmation and can include later plot details.
-- **Proactive paragraph annotations:** character-voiced comments within the read portion of the book, with highlights, wavy underlines, or straight underlines. Global and per-book quotas, serialized background jobs, deduplication, and cancellation keep generation bounded.
-- **Character reactions:** free, built-in count notices by default; optionally use a fast model for a short in-character reaction, or turn notices off entirely.
-- **Chat experience:** streaming responses, configurable process displays, footnote citations, conversation history, manual scrolling, stop controls, stable positioning when opening history, and reuse of layout caches when returning to the reader. Independent read-only tools can run in parallel.
-- **Companion charts:** bar, line, pie, radar, relationship, and timeline charts with enlargement and image export.
-- **Long-term memory:** conversations are summarized into retrievable memories, scoped to the book, character, and user persona.
-- **Ask about a selection:** translation, explanations, questions, suggested replies, and one-tap plot summaries.
-- **Illustration studio:** save a style for each book, upload character references or generate turnaround candidates, and reuse appearance versions and generation recipes. A dedicated DIY editor creates reusable style templates with descriptions, reference images, and optional advanced parameters. Preview chapter plans, then generate a resumable illustration queue for the read portion of a book.
-- **Image providers:** OpenAI image generation and editing, image output through chat endpoints, and NovelAI reference/Vibe features where supported by the selected model. Reference support and consistency vary by provider and model.
-- **Speech and voice design:** system engines, MiniMax, OpenAI-compatible endpoints, Gemini TTS, Xiaomi MiMo, Fish Studio (Fish Audio), and ElevenLabs; browse available voices, preview custom Gemini voice designs, and save selected voices to the voice library. Speech and image generation can also be configured independently of model assignments.
+## 开源许可与致谢
 
-### Privacy
-
-- A dedicated storage page manages book data, indexes, speech, and retained records. Removing a book can preserve personal records; permanent removal is a separate choice. Image categories, image export, and an independent app font help manage local resources.
-
-- Books, annotations, notes, and chats are stored on your device. MoRead has no proprietary backend service.
-- Optional WebDAV offers full manual backups, lightweight automatic backups, transfer progress, and validation before restore. Restore preparation runs in the background before a safe restart.
-- API keys are stored in Android EncryptedSharedPreferences. Enabled AI features connect directly to the providers you configure.
-- Books are imported through the system file picker; the app does not request all-files storage access.
-
-## Download
-
-Get the latest officially signed APK from [Releases](https://github.com/ovo066/MoRead/releases). Requires **Android 8.0 (API 26) or later**.
-
-## Getting started
-
-1. Import a book from the bookshelf, or use **Open with → MoRead** on a book file in your file manager.
-2. Optionally open **Settings → AI providers**, add a provider and API key, and assign chat, embedding, speech, and image models. Speech and image generation also have their own configuration pages.
-3. Long-press text in the reader to translate, explain, or ask a question. The reader toolbar opens the table of contents, read-aloud controls, and companion chat.
-
-## Contributing
-
-Start with the [code map](docs/CODE_MAP.md) (Chinese) for module boundaries, call paths, and regression-test entry points. Translation contributions are welcome; see [Localization](docs/LOCALIZATION.md) for the current scope and resource conventions.
-
-## Build from source
-
-- Requires **JDK 21** and **Android SDK 37**. Open the project in Android Studio or run `./gradlew :app:assembleDebug`. Android bytecode still targets Java 17; JVM UI tests load the Markdown renderer's Java 21 classes.
-- On Windows, if the checkout path contains Chinese characters, use `powershell -ExecutionPolicy Bypass -File scripts/gradle.ps1 <tasks>` to avoid path issues.
-- Run regression and packaging checks with `./gradlew :app:testDebugUnitTest :app:assembleRelease :app:assemblePerformance`.
-- **Release signing:** no signing keys are included. Place a local `keystore.properties` file at the repository root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`, then run `:app:assembleRelease`. Without a signing configuration, the release APK is unsigned. Never commit keys or signing passwords.
-
-## Disclaimer
-
-MoRead does not provide, bundle, recommend, or distribute book content, and has no online book-source feature. All reading content comes from local files imported by the user, who is responsible for complying with applicable copyright requirements. AI output is generated by user-configured third-party models and does not represent this project’s views.
-
-## License
-
-Licensed under [GPL-3.0](LICENSE). MoRead reuses Legado’s GPL-3.0 chapter-splitting rules and draws on its reader-rendering design. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the complete third-party notices.
+- 本仓库作为上游的衍生作品，继续采用 **GNU General Public License v3.0（GPL-3.0）** 授权，详见 [LICENSE](LICENSE)。
+- 特别致谢上游原作者 **[ovo066](https://github.com/ovo066)** 以及 MoRead 的所有贡献者；没有上游项目就没有本分支。
+- 第三方组件及其许可声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `licenses/` 目录。
