@@ -368,7 +368,8 @@ private fun GridBookItem(
                     RoundedCornerShape(moReadMetrics().radiusFor(12))
                 ) else Modifier
             )
-            .clickable(onClick = onOpen)
+            // 长按由 collectionDragSource 派发（封面→详情，其余→快捷操作），这里吞掉 clickable 自身的长按点击，避免同时打开阅读器。
+            .clickable(onClick = onOpen, onLongClick = {})
             .collectionDragSource(
                 book = book,
                 bounds = { bounds },
@@ -471,7 +472,7 @@ private fun ListBookItem(
                     RoundedCornerShape(4.dp)
                 ) else Modifier
             )
-            .clickable(onClick = onOpen)
+            .clickable(onClick = onOpen, onLongClick = {})
             .collectionDragSource(
                 book = book,
                 bounds = { bounds },
