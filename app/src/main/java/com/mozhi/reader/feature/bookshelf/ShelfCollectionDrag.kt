@@ -328,10 +328,10 @@ internal fun Modifier.collectionDragSource(
                 when {
                     result == null -> Unit
                     result.drop != null -> currentOnDrop(result.source, result.drop)
-                    result.showLongPressMenu -> if (startedOnCover && currentOnCoverLongPress != null) {
-                        currentOnCoverLongPress.invoke()
-                    } else {
-                        currentOnLongPress(currentBounds())
+                    result.showLongPressMenu -> {
+                        val coverLongPress = currentOnCoverLongPress
+                        if (startedOnCover && coverLongPress != null) coverLongPress()
+                        else currentOnLongPress(currentBounds())
                     }
                 }
             },
