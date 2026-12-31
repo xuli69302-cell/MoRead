@@ -81,7 +81,9 @@ internal fun ReaderTypographyCard(
     palette: ReaderPalette,
     actions: ReaderLayoutActions,
     onBack: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    onApplyTypographyPreset: (com.mozhi.reader.core.datastore.ReaderTypographyPreset) -> Unit = {},
+    onTypographyTransferMessage: (String) -> Unit = {}
 ) {
     // 位置留在 ReaderScreen 的生命周期里：关掉再打开还在上次挪到的地方。
     var offset by remember { mutableStateOf(Offset.Zero) }
@@ -165,6 +167,12 @@ internal fun ReaderTypographyCard(
                             TypographyCardTab.CHROME -> ChromeMarginSection(settings, palette, actions)
                         }
                     }
+                    ReaderTypographyTransferBar(
+                        settings = settings,
+                        palette = palette,
+                        onApplyPreset = onApplyTypographyPreset,
+                        onShowMessage = onTypographyTransferMessage
+                    )
                 }
             }
         }

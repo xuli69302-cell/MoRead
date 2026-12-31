@@ -39,14 +39,14 @@ jobs:
           APK=app/build/outputs/apk/release/app-release-unsigned.apk
           if [ ! -f "$APK" ]; then APK=app/build/outputs/apk/release/app-release.apk; fi
           test -f "$APK"
-          keytool -genkeypair -v -keystore .ci-sideload.jks -alias sideload \
-            -keyalg RSA -keysize 2048 -validity 3650 -storepass sideload123 \
-            -keypass sideload123 -dname "CN=MoRead Fork Build"
+          # 使用仓库内固定的侧载证书，保证每次构建/发版签名一致，可直接覆盖安装。
+          KEYSTORE=sideload/moread-sideload.p12
+          test -f "$KEYSTORE"
           "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 "$APK" \
             app/build/outputs/apk/release/app-release-aligned.apk
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
-            --ks .ci-sideload.jks --ks-key-alias sideload \
-            --ks-pass pass:sideload123 --key-pass pass:sideload123 \
+            --ks "$KEYSTORE" --ks-key-alias sideload \
+            --ks-pass pass:moread-sideload-2026 --key-pass pass:moread-sideload-2026 \
             --out app/build/outputs/apk/release/local-reader-sideload.apk \
             app/build/outputs/apk/release/app-release-aligned.apk
       - name: Upload installable APK

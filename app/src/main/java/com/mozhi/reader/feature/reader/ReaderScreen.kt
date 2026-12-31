@@ -1079,7 +1079,11 @@ fun ReaderScreen(
             onBack = {
                 screenState.returnToTypographySheet()
             },
-            onClose = { screenState.typographyCardVisible = false }
+            onClose = { screenState.typographyCardVisible = false },
+            onApplyTypographyPreset = { preset -> viewModel.applyImportedTypography(preset, themeSlot) },
+            onTypographyTransferMessage = { message ->
+                coroutineScope.launch { snackbarHostState.showSnackbar(message) }
+            }
         )
 
         screenState.paragraphTranslation?.let { target ->
