@@ -1071,6 +1071,8 @@ fun ReaderScreen(
             }
         )
 
+        val typographyAppliedTemplate = stringResource(R.string.typography_import_applied_fmt)
+        val typographyDefaultName = stringResource(R.string.typography_import_default_name)
         ReaderTypographyCard(
             visible = screenState.typographyCardVisible,
             settings = readerSettings,
@@ -1080,7 +1082,9 @@ fun ReaderScreen(
                 screenState.returnToTypographySheet()
             },
             onClose = { screenState.typographyCardVisible = false },
-            onApplyTypographyPreset = { preset -> viewModel.applyImportedTypography(preset, themeSlot) },
+            onApplyTypographyPreset = { preset ->
+                viewModel.applyImportedTypography(preset, themeSlot, typographyAppliedTemplate, typographyDefaultName)
+            },
             onTypographyTransferMessage = { message ->
                 coroutineScope.launch { snackbarHostState.showSnackbar(message) }
             }

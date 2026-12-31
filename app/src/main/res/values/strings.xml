@@ -690,4 +690,21 @@
     <string name="import_mobi_too_large">MOBI / AZW3 文件超过 256 MiB，无法导入</string>
     <string name="import_mobi_text_too_large">解压后的电子书正文超过 64 MiB，无法导入</string>
     <string name="import_mobi_failed">电子书转换或解析失败，请检查 MOBI / AZW3 文件</string>
+    <string name="typography_transfer_import">导入排版</string>
+    <string name="typography_transfer_export">导出当前排版</string>
+    <string name="typography_transfer_hint">兼容阅读 Legado（readConfig.json / zip）；未提及项保持原样</string>
+    <string name="typography_transfer_import_failed">排版文件导入失败</string>
+    <string name="typography_transfer_exported">排版配置已导出（同时兼容阅读 Legado）</string>
+    <string name="typography_transfer_export_failed">导出失败：%1$s</string>
+    <string name="typography_transfer_read_failed">无法读取所选文件</string>
+    <string name="typography_transfer_write_failed">无法写入文件</string>
+    <string name="typography_transfer_pick_title">选择要导入的排版（%1$d 套）</string>
+    <string name="typography_transfer_cancel">取消</string>
+    <string name="typography_transfer_confirm_title">导入「%1$s」？</string>
+    <string name="typography_transfer_source">来源：%1$s</string>
+    <string name="typography_transfer_confirm_hint">应用到当前主题排版；未包含的参数与主题配色保持不变。</string>
+    <string name="typography_transfer_apply">应用排版</string>
+    <string name="typography_transfer_export_name">MoRead 排版 %1$s</string>
+    <string name="typography_import_applied_fmt">已应用排版「%1$s」</string>
+    <string name="typography_import_default_name">导入配置</string>
 </resources>

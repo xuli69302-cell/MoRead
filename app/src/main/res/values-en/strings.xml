@@ -695,4 +695,21 @@
     <string name="import_mobi_too_large">MOBI / AZW3 files larger than 256 MiB cannot be imported</string>
     <string name="import_mobi_text_too_large">Decompressed ebook text exceeds the 64 MiB limit</string>
     <string name="import_mobi_failed">Could not convert or parse the MOBI / AZW3 file</string>
+    <string name="typography_transfer_import">Import typography</string>
+    <string name="typography_transfer_export">Export typography</string>
+    <string name="typography_transfer_hint">Compatible with Legado (readConfig.json / zip); omitted options stay unchanged</string>
+    <string name="typography_transfer_import_failed">Failed to import typography file</string>
+    <string name="typography_transfer_exported">Typography exported (compatible with Legado)</string>
+    <string name="typography_transfer_export_failed">Export failed: %1$s</string>
+    <string name="typography_transfer_read_failed">Unable to read the selected file</string>
+    <string name="typography_transfer_write_failed">Unable to write file</string>
+    <string name="typography_transfer_pick_title">Choose typography to import (%1$d)</string>
+    <string name="typography_transfer_cancel">Cancel</string>
+    <string name="typography_transfer_confirm_title">Import &quot;%1$s&quot;?</string>
+    <string name="typography_transfer_source">Source: %1$s</string>
+    <string name="typography_transfer_confirm_hint">Applied to current theme typography; omitted options and colors stay unchanged.</string>
+    <string name="typography_transfer_apply">Apply typography</string>
+    <string name="typography_transfer_export_name">MoRead Typography %1$s</string>
+    <string name="typography_import_applied_fmt">Applied typography &quot;%1$s&quot;</string>
+    <string name="typography_import_default_name">Imported preset</string>
 </resources>

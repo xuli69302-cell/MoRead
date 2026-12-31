@@ -1523,7 +1523,12 @@ class ReaderViewModel @Inject constructor(
     }
 
     /** 应用导入的排版配置：写入当前书/日夜绑定的主题排版，并同步全局翻页方式与动画。 */
-    fun applyImportedTypography(preset: ReaderTypographyPreset, slot: ReaderThemeSlot) {
+    fun applyImportedTypography(
+        preset: ReaderTypographyPreset,
+        slot: ReaderThemeSlot,
+        appliedTemplate: String,
+        defaultName: String
+    ) {
         viewModelScope.launch {
             val fontLibrary = settingsRepository.settings.first().fontLibrary
             val notes = mutableListOf<String>()
@@ -1532,8 +1537,9 @@ class ReaderViewModel @Inject constructor(
             }
             preset.pageMode?.let { settingsRepository.setPageMode(it) }
             preset.pageTurnAnimation?.let { settingsRepository.setPageTurnAnimation(it) }
-            val baseMessage = "已应用排版「${preset.name ?: "导入配置"}」"
-            val message = if (notes.isEmpty()) baseMessage else "$baseMessage（${notes.first()}）"
+            val resolvedName = preset.name?.takeIf { it.isNotBlank() } ?: defaultName
+            val baseMessage = appliedTemplate.replace("%1\$s", resolvedName)
+            val message = if (notes.isEmpty()) baseMessage else "$baseMessage (${notes.first()})"
             eventChannel.send(ReaderEvent.ShowMessage(message))
         }
     }

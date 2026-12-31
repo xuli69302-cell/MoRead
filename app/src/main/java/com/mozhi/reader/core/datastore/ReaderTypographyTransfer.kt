@@ -382,7 +382,7 @@ object ReaderTypographyTransfer {
         val rawLineHeight = obj.float("lineHeight")?.let {
             if (it in 40f..400f) it / 100f else it
         }
-        val lineSpacingExtra = obj.float("lineSpacingExtra")?.takeIf { it in -5f..40f }
+        val lineSpacingExtra = obj.float("lineSpacingExtra")
         val lineHeight = when {
             rawLineHeight != null -> rawLineHeight.coerceIn(1f, 2.2f)
             lineSpacingExtra != null -> (lineSpacingExtra / 10f * LEGADO_FONT_LINE_FACTOR).coerceIn(1f, 2.2f)

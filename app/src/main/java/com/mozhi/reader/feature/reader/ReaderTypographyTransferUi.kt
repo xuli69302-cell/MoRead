@@ -5,7 +5,6 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,8 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.mozhi.reader.R
 import com.mozhi.reader.core.datastore.ReaderSettings
 import com.mozhi.reader.core.datastore.ReaderTypographyCandidate
 import com.mozhi.reader.core.datastore.ReaderTypographyPreset
@@ -66,13 +67,20 @@ internal fun ReaderTypographyTransferBar(
     var confirmCandidate by remember { mutableStateOf<ReaderTypographyCandidate?>(null) }
     var exportJson by remember { mutableStateOf<String?>(null) }
 
+    val readFailedFallback = stringResource(R.string.typography_transfer_read_failed)
+    val importFailedFallback = stringResource(R.string.typography_transfer_import_failed)
+    val writeFailedFallback = stringResource(R.string.typography_transfer_write_failed)
+    val exportFailedTemplate = stringResource(R.string.typography_transfer_export_failed)
+    val exportedMessage = stringResource(R.string.typography_transfer_exported)
+    val exportNameTemplate = stringResource(R.string.typography_transfer_export_name)
+
     val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch(Dispatchers.IO) {
             val result = runCatching {
                 val fileName = context.queryDisplayName(uri)
                 val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw IllegalStateException("无法读取所选文件")
+                    ?: throw IllegalStateException(readFailedFallback)
                 ReaderTypographyTransfer.decode(bytes, fileName)
             }
             withContext(Dispatchers.Main) {
@@ -81,7 +89,7 @@ internal fun ReaderTypographyTransferBar(
                         if (list.size == 1) confirmCandidate = list.first() else candidateList = list
                     },
                     onFailure = { e ->
-                        onShowMessage(e.message ?: "排版文件导入失败")
+                        onShowMessage(e.message ?: importFailedFallback)
                     }
                 )
             }
@@ -98,12 +106,15 @@ internal fun ReaderTypographyTransferBar(
                 context.contentResolver.openOutputStream(uri, "wt")?.use { stream ->
                     stream.write(payload.toByteArray(Charsets.UTF_8))
                     stream.flush()
-                } ?: error("无法打开保存位置")
+                } ?: error(writeFailedFallback)
             }
             withContext(Dispatchers.Main) {
                 result.fold(
-                    onSuccess = { onShowMessage("排版配置已导出（同时兼容阅读 Legado）") },
-                    onFailure = { onShowMessage("导出失败：${it.message ?: "无法写入文件"}") }
+                    onSuccess = { onShowMessage(exportedMessage) },
+                    onFailure = { e ->
+                        val detail = e.message ?: writeFailedFallback
+                        onShowMessage(exportFailedTemplate.replace("%1\$s", detail))
+                    }
                 )
             }
         }
@@ -122,24 +133,27 @@ internal fun ReaderTypographyTransferBar(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 TransferActionButton(
-                    text = "导入排版",
+                    text = stringResource(R.string.typography_transfer_import),
                     palette = palette,
                     modifier = Modifier.weight(1f)
                 ) {
                     openLauncher.launch(arrayOf("application/json", "application/zip", "application/octet-stream", "text/plain", "*/*"))
                 }
                 TransferActionButton(
-                    text = "导出当前排版",
+                    text = stringResource(R.string.typography_transfer_export),
                     palette = palette,
                     modifier = Modifier.weight(1f)
                 ) {
                     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.getDefault()).format(Date())
-                    exportJson = ReaderTypographyTransfer.encode(settings, name = "MoRead 排版 $stamp")
-                    saveLauncher.launch("MoRead排版-$stamp.json")
+                    exportJson = ReaderTypographyTransfer.encode(
+                        settings,
+                        name = exportNameTemplate.replace("%1\$s", stamp)
+                    )
+                    saveLauncher.launch("MoRead-Typography-$stamp.json")
                 }
             }
             Text(
-                text = "兼容阅读 Legado（readConfig.json / zip）；未提及项保持原样",
+                text = stringResource(R.string.typography_transfer_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = palette.muted,
                 maxLines = 1
@@ -147,14 +161,18 @@ internal fun ReaderTypographyTransferBar(
         }
     }
 
-    // 多套配置挑选
     candidateList?.let { list ->
         AlertDialog(
             onDismissRequest = { candidateList = null },
             containerColor = dialogContainer,
             titleContentColor = palette.onBackground,
             textContentColor = palette.onBackground,
-            title = { Text("选择要导入的排版（${list.size} 套）", style = MaterialTheme.typography.titleMedium) },
+            title = {
+                Text(
+                    stringResource(R.string.typography_transfer_pick_title, list.size),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            },
             text = {
                 Column(
                     modifier = Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState()),
@@ -185,23 +203,29 @@ internal fun ReaderTypographyTransferBar(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { candidateList = null }) { Text("取消", color = palette.accent) }
+                TextButton(onClick = { candidateList = null }) {
+                    Text(stringResource(R.string.typography_transfer_cancel), color = palette.accent)
+                }
             }
         )
     }
 
-    // 导入前确认预览
     confirmCandidate?.let { candidate ->
         AlertDialog(
             onDismissRequest = { confirmCandidate = null },
             containerColor = dialogContainer,
             titleContentColor = palette.onBackground,
             textContentColor = palette.onBackground,
-            title = { Text("导入「${candidate.name}」？", style = MaterialTheme.typography.titleMedium) },
+            title = {
+                Text(
+                    stringResource(R.string.typography_transfer_confirm_title, candidate.name),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "来源：${candidate.sourceLabel}",
+                        stringResource(R.string.typography_transfer_source, candidate.sourceLabel),
                         style = MaterialTheme.typography.labelMedium,
                         color = palette.muted
                     )
@@ -210,7 +234,7 @@ internal fun ReaderTypographyTransferBar(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "应用到当前主题排版；未包含的参数与主题配色保持不变。",
+                        stringResource(R.string.typography_transfer_confirm_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.muted
                     )
@@ -222,10 +246,14 @@ internal fun ReaderTypographyTransferBar(
                         confirmCandidate = null
                         onApplyPreset(candidate.preset)
                     }
-                ) { Text("应用排版", color = palette.accent) }
+                ) {
+                    Text(stringResource(R.string.typography_transfer_apply), color = palette.accent)
+                }
             },
             dismissButton = {
-                TextButton(onClick = { confirmCandidate = null }) { Text("取消", color = palette.muted) }
+                TextButton(onClick = { confirmCandidate = null }) {
+                    Text(stringResource(R.string.typography_transfer_cancel), color = palette.muted)
+                }
             }
         )
     }
