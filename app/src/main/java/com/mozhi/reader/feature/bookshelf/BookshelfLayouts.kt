@@ -5,7 +5,7 @@ import com.mozhi.reader.R
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -368,8 +368,8 @@ private fun GridBookItem(
                     RoundedCornerShape(moReadMetrics().radiusFor(12))
                 ) else Modifier
             )
-            // 长按由 collectionDragSource 派发（封面→详情，其余→快捷操作），这里吞掉 clickable 自身的长按点击，避免同时打开阅读器。
-            .clickable(onClick = onOpen, onLongClick = {})
+            // 长按由 collectionDragSource 派发（封面→详情，其余→快捷操作），这里吞掉自身的长按点击，避免同时打开阅读器。
+            .combinedClickable(onClick = onOpen, onLongClick = {})
             .collectionDragSource(
                 book = book,
                 bounds = { bounds },
@@ -472,7 +472,7 @@ private fun ListBookItem(
                     RoundedCornerShape(4.dp)
                 ) else Modifier
             )
-            .clickable(onClick = onOpen, onLongClick = {})
+            .combinedClickable(onClick = onOpen, onLongClick = {})
             .collectionDragSource(
                 book = book,
                 bounds = { bounds },
