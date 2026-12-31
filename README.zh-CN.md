@@ -1,114 +1,85 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="112" alt="墨知 MoRead 图标" />
+  <img src="docs/images/icon.png" width="112" alt="MoRead 图标" />
 </p>
 
-<h1 align="center">墨知 MoRead</h1>
-
-<p align="center"><a href="README.md">English</a> · <b>简体中文</b></p>
-
-<p align="center">极简的原生 Android 本地小说阅读器，内建可深度定制的 AI 伴读。</p>
+<h1 align="center">本地阅读 · MoRead 纯本地分支</h1>
 
 <p align="center">
-  <a href="https://github.com/ovo066/MoRead/releases"><img src="https://img.shields.io/github/v/release/ovo066/MoRead?label=%E4%B8%8B%E8%BD%BD&color=0a0a0a" alt="Release" /></a>
+  <a href="https://github.com/xuli69302-cell/MoRead/actions"><img src="https://img.shields.io/badge/build-GitHub%20Actions-0a0a0a" alt="CI Build" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-0a0a0a" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a" alt="License GPL-3.0" />
 </p>
 
-墨知是一款纯本地、无账号、无数据采集的阅读应用：书籍由你自己导入，AI 功能使用你自己的 API Key（BYOK）直连服务商，不经任何中转服务器。没有网络、没有 Key 时，它就是一个完整可用的本地阅读器。
+## 项目来源（请先阅读）
 
+本仓库是 **墨知 MoRead** 的 **Fork / 二次修改分支**，**项目原创者及上游维护者为 [ovo066](https://github.com/ovo066)**：
 
-## 界面预览
+- **上游原项目仓库**：[https://github.com/ovo066/MoRead](https://github.com/ovo066/MoRead)
+- **本仓库地址**：[https://github.com/xuli69302-cell/MoRead](https://github.com/xuli69302-cell/MoRead)（GitHub Fork，上游原版代码与版权归 ovo066 及上游各贡献者所有）
+- **上游原版说明文档**：[上游 README.md](https://github.com/ovo066/MoRead/blob/main/README.md) · [上游简体中文说明](https://github.com/ovo066/MoRead/blob/main/README.zh-CN.md)
 
-以下为 **1080 × 2280 手机竖屏**下的应用直接截图（Android 模拟器）。书籍为原创示例内容；聊天与段评为预设演示数据，**不是在线模型实测结果**。
+原版 MoRead 是一款“本地优先、可选接入 AI 伴读（BYOK）”的 Android 阅读器。本仓库在保留上游本地阅读核心能力的基础上，**删掉了伴读 AI 与「智能服务」相关功能**，做成一个不依赖云端大模型的纯本地阅读器。
+
+修改过程使用了 AI 辅助完成。本分支遵循与上游一致的 **GPL-3.0** 开源许可证（见仓库内 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），源码公开可自由查看与修改。
+
+## 本分支与上游的区别
+
+| 项目 | 上游原版 ovo066/MoRead | 本仓库（本地阅读分支） |
+| --- | --- | --- |
+| 应用名称 | 墨知 / MoRead | **本地阅读** |
+| 包名（applicationId） | `com.mozhi.reader` | `com.mozhi.reader.local`（与上游不同，**可与原版同时安装、互不覆盖**） |
+| 伴读 AI（角色对话、段落陪读讨论等） | 有 | **已移除** |
+| 设置中的「智能服务」入口 | 有 | **已移除**（仅保留阅读、数据、应用三类本地设置） |
+| 其他 AI 界面（主动批注设置、GenUI 卡片、模型/AI 伴读测试等） | 有 | **已清理移除**（累计删减约 4.8 万行代码与对应测试） |
+| 书架封面交互 | 点击进入详情/原逻辑 | **单击封面直接进阅读；长按封面进书籍详情；长按书名/作者保留快捷操作菜单**；拖拽排序与多选保持不变 |
+| 安装包获取 | 上游 Releases | 通过本仓库 [GitHub Actions](https://github.com/xuli69302-cell/MoRead/actions) 自动构建并上传签名 APK |
+
+> 注意：分支 `main` 首页说明对应本分支的目标形态；正在审查合并中的代码分支为 `cleanup-ai-settings`（PR #1），合并后 `main` 代码即与本说明完全同步。
+
+## 保留的主要功能（纯本地阅读）
+
+- **多格式书籍导入**：TXT、EPUB、Markdown、HTML 以及无 DRM 的 MOBI / AZW3（导入时本地转换为 EPUB，全程不联网）；自动编码识别、基于 Legado 规则集的正则章节切分、自定义章节规则与导入预览、重复书籍检测。
+- **原生阅读排版与翻页**：经典/现代卷页、覆盖、滑动等翻页动画；EPUB CSS、表格、浮动与图片排版，竖排与竖排标点支持；字号、行距、页边距、字体库、浅色/深色主题与三色阅读配色自定义；无封面书籍自动生成文字封面；简繁转换并保持阅读进度。
+- **书签、划线与笔记回顾**：文本选择手柄、多种划线样式、段落批注、书签、书内搜索；分页模式下拉快速加书签；「划线与笔记回顾」支持按书筛选、卡片浏览、管理与导出摘录。
+- **本地词典与语言学习**：离线 MDX / MDD 词典（含配套 CSS、字体和图片），点选查词、生词收藏与学习语言设置。
+- **听书朗读与统计**：听书朗读（含系统 TTS 语音引擎），逐句高亮、自动翻页/切章与通知栏播放控制；阅读时长与热力图统计。
+- **书架整理与大屏适配**：分组、合集、置顶、阅读状态筛选、拖拽排序与长按合并/换位、多选批量操作；自适应手机/平板网格、双页并排与设置侧栏。
+- **数据与隐私**：无账号、无广告、无使用行为追踪；本地书籍在无网络环境下完整可用；支持本地数据备份与存储管理。仅在用户主动配置并使用可选的外部朗读/接口功能时才会发起对应网络请求。
+
+## 界面示意
+
+以下书架与阅读界面截图沿用自上游仓库（界面布局基本一致；截图中如含上游原版文案，以实际「本地阅读」界面为准，伴读入口已移除）：
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/screenshot-bookshelf.png" width="360" alt="手机书架：续读卡片、书籍网格和底部导航" /><br /><b>书架</b> · 续读、分组与书籍管理</td>
-    <td align="center" width="50%"><img src="docs/images/screenshot-reader.png" width="360" alt="手机阅读页：沉浸阅读与荧光、波浪线、直线三种段评样式" /><br /><b>阅读</b> · 留白排版与三种段评划线</td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><img src="docs/images/screenshot-companion.png" width="360" alt="手机 AI 伴读页：角色阿翎围绕当前章节的示例对话" /><br /><b>AI 伴读</b> · 和角色一起聊正在读的书</td>
-    <td align="center" width="50%"><img src="docs/images/screenshot-annotation.png" width="360" alt="手机段落讨论页：从正文批注展开角色评论和回复入口" /><br /><b>段落讨论</b> · 从一句话展开交流</td>
+    <td align="center" width="50%"><img src="docs/images/screenshot-bookshelf.png" width="360" alt="书架" /><br /><b>书架</b> · 继续阅读、网格与布局整理</td>
+    <td align="center" width="50%"><img src="docs/images/screenshot-reader.png" width="360" alt="阅读器" /><br /><b>阅读器</b> · 排版与划线批注</td>
   </tr>
 </table>
 
-## 特性
+## 下载安装与自行编译
 
-以下特性以当前源码为准，正式安装包请以对应版本说明为准。
+### 直接安装
 
-### 阅读
+1. 打开本仓库的 [Actions 页面](https://github.com/xuli69302-cell/MoRead/actions)，进入最新一次构建成功的 **Android CI** 记录。
+2. 在页面底部 Artifacts 中下载 `local-reader-release-apk`（解压后得到已签名的 `local-reader-sideload.apk`）。
+3. 安装到 Android 8.0（API 26）及以上设备即可。因包名为 `com.mozhi.reader.local`，不会覆盖已安装的上游原版 MoRead。
 
-- 自动阅读：可调匀速滚动或定时翻页，在阅读页的小半屏控件中启动、暂停
-- 章节大纲：目录旁进入“大纲”，手动保存连贯的章节梗概，按章折叠、展开，原文依据单独查看；各章独立生成，最多同时进行两个模型请求，滚动和切换页签时保留页面位置
-- 全书人物：相邻“人物”页签支持快速调研或逐章扫描，可在确认后包含未读章节；支持停止、断点继续、查找人物和跳转原文
+### 本地编译
 
-- 书籍导入：支持 TXT、EPUB，以及 Markdown、HTML 与无 DRM 的 MOBI / AZW3（导入时转成 EPUB，全程不联网）；编码自动探测，正则分章（Legado 同源规则集），导入前可预览并自定义分章规则；书籍、字体、图片与角色卡导入支持重复检测
-- 自绘排版引擎：经典仿真 / 现代仿真 / 覆盖 / 滑动翻页；原生 EPUB 精细解析 CSS、块级/行内、浮动、表格、背景与图片；支持选词拖柄、段落批注与评论、书签、书内关键词搜索
-- EPUB 排版：支持从右向左的竖排、竖排标点、选词与翻页，以及受支持的 CSS 渐变、边框、文字阴影和定位元素
-- 快捷书签：翻页模式下拉至提示后松手添加书签，重复下拉不会移除已有书签；上下连续滚动模式不启用此手势
-- 排版自由：字号、行距、页边距、明暗主题、自定义三色阅读主题；无封面书籍自动生成直排文字封面
-- 阅读工具：本地 MDX / MDD 词典及配套 CSS、字体和图片、划线查词、生词本及可选多语言对照、单段翻译、词下释义与音标；可设置学习语言与译文语言，自定义点击区域、物理翻页按键、标题样式与渐变或图片高亮，正文净化可先预览后应用
-- 划线与笔记回顾：按书籍、角色和内容筛选，以卡片或全屏方式翻阅，支持多选管理与批量操作，邀请伴读点评、共创，并使用可复用的分享模板导出
-- 连续听书：系统 TTS 或云端 AI TTS 逐句朗读，自动翻页与跨章续播，通知栏播放控制，当前句正文高亮
-- 书架管理：分组与合集、拖拽排序、置顶与阅读状态；拖入合集时目标保持稳定，长按菜单按空间调整位置并显示在底部导航之上；支持繁简转换并保持阅读定位
-- 大屏适配：自适应书架网格、设置与会话侧栏、书籍详情与听书分栏，可选双页阅读、阅读与伴读并排显示
-- 阅读统计：总 / 年 / 月 / 周 / 日切换，大格阅读热力、封面月历、阅读时间线、时段分析及彩色标签/作者云；按书展示连续阅读日期，点选月历查看当天完整记录，组件可调整显示与顺序，笔记可导出 Markdown
+```bash
+# 环境要求：JDK 21、Android SDK 37
+./gradlew assembleRelease
+```
 
-### AI 伴读（自带 API Key）
+产物位于 `app/build/outputs/apk/release/`。运行单元测试：
 
-- 书库伴读：不选书也能聊，按需查找本地书籍、核对引文；支持修改消息、开分支、重新生成和中断重试，书架整理方案先预览再确认
-- 可选 Rerank：可为检索单独分配重排模型，限制输入和耗时，发送前过滤未读内容；失败保留原排序，不配置就不调用
+```bash
+./gradlew testDebugUnitTest
+```
 
-- 四协议客户端自实现：OpenAI 兼容 / OpenAI Responses / Claude / Gemini，全部流式输出；同一服务商可混配对话、向量、语音、生图模型；Base URL 支持 HTTPS 与可信局域网 HTTP
-- 角色卡：兼容 SillyTavern PNG / JSON 卡导入，支持世界书与自定义头像
-- 陪读 Agent：理解当前章与全书进度，可按卷部目录精确定位章节，检索原文（向量 + 词法双路），并读回已有划线、笔记与剧情梗概
-- 伴读创作：可添加批注、写入或更新笔记、滚动维护单份剧情梗概、生成插图与朗读文本；角色的写入能力在独立二级页用开关管理
-- 防剧透范围：伴读对话和章节大纲遵循已读进度；全书人物提取单独确认，资料可能涉及后续情节
-- 随读段评：在已读范围内按角色生成批注，支持荧光 / 波浪线 / 直线；全局与单书额度可控，后台任务串行、去重并支持取消
-- 角色互动提醒：默认使用免费、无模型调用的数量提示；可选快速模型生成角色口吻的短句，也可完全关闭提醒
-- 对话体验：流式输出、可配置的过程显示、脚注式引用、会话历史、手动滚动和中止回复；打开已有会话时稳定定位，返回阅读页复用排版缓存；独立只读工具可并行查询
-- 伴读图表：支持柱状图、折线图、饼图、雷达图、关系图和时间线，可放大和导出图片
-- 长期记忆：对话自动总结固化为向量记忆，在所属书籍、角色及用户面具的边界内跨会话召回
-- 选词即问：翻译、解析、提问；AI 建议回复；一键剧情梗概
-- 插图工作室：按书保存画风，上传人物参考图或生成三视图候选，按章节保存形象版本并复用生图配方；独立 DIY 页面可用描述、参考图和高级参数创建可跨书复用的画风模板；先预览章节计划，再批量生成已读范围内的插图，支持暂停、继续和失败重试
-- 生图服务：支持 OpenAI 生图与图生图、chat 端点出图，以及对应 NovelAI 模型的角色参考与 Vibe 功能；参考图能力与一致性效果取决于所选服务和模型
-- 语音与音色设计：支持系统引擎、MiniMax、OpenAI 兼容端点、Gemini TTS、小米 MiMo、Fish Studio（Fish Audio）和 ElevenLabs；可浏览可用音色、试听自定义 Gemini 音色并保存到音色库；生图与语音均可独立于模型分配单独配置
+## 开源许可与致谢
 
-### 隐私
-
-- 独立存储页面管理正文、索引、语音和保留记录；移除书籍可保留个人记录，彻底删除需单独选择。图片支持分类与导出，应用字体可以独立设置
-
-- 书籍、批注、笔记、对话全部保存在本机，应用不含任何自有后台服务
-- WebDAV 支持手动完整备份、轻量自动备份、上传/下载进度与恢复前校验，恢复准备在后台完成后再安全重启
-- API Key 存于 Android EncryptedSharedPreferences，仅在你主动使用 AI 功能时直连你配置的服务商
-- 不申请存储全盘权限，书籍经系统文件选择器导入
-
-## 下载
-
-前往 [Releases](https://github.com/ovo066/MoRead/releases) 下载最新正式签名 APK。系统要求 Android 8.0（API 26）及以上。
-
-## 快速上手
-
-1. 书架页导入书籍，或在文件管理器中对书籍文件使用「其他应用打开」→ 墨知
-2. （可选）设置 → AI 服务商：添加服务商与 API Key，为对话 / 向量 / 语音 / 生图分配模型；语音朗读与生图也可在各自二级页独立配置
-3. 阅读页长按选词即可翻译、解析、提问；底部工具栏可打开目录、听书与伴读
-
-## 参与开发
-
-阅读 [代码地图](docs/CODE_MAP.md)，了解模块边界、主要调用链和回归测试入口。
-
-应用界面目前仍以中文为主。已建立 Android 字符串资源与应用内语言切换（设置 → 阅读与外观 → 界面语言；Android 13+ 也可在系统的应用语言设置中切换），英文目前覆盖导航、设置首页及部分设置页、书籍长按菜单、书签与导入提示等，尚不是完整英文界面。翻译约定与贡献方法见 [本地化指南](docs/LOCALIZATION.md)。
-
-## 从源码构建
-
-- 要求 JDK 21 与 Android SDK 37；克隆后用 Android Studio 打开，或命令行执行 `./gradlew :app:assembleDebug`。应用字节码目标仍为 Java 17，JVM 界面测试需要加载 Markdown 渲染依赖的 Java 21 类。
-- Windows 下若仓库位于含中文的路径，可使用 `powershell -ExecutionPolicy Bypass -File scripts/gradle.ps1 <任务>` 规避路径问题
-- 正式签名：仓库不包含签名密钥。在根目录放置 `keystore.properties`（`storeFile` / `storePassword` / `keyAlias` / `keyPassword` 四项）后执行 `assembleRelease` 即自动签名；未提供时输出未签名包
-
-## 免责声明
-
-墨知不提供、不内置、不推送任何书籍内容，也没有任何在线书源功能；全部阅读内容由用户自行导入本地文件，因此产生的版权责任由使用者自行承担。AI 功能的输出由用户自行配置的第三方模型生成，不代表本项目立场。
-
-## 许可
-
-本项目以 [GPL-3.0](LICENSE) 许可开源。项目复用了 Legado（GPL-3.0）的章节切分规则集并参考了其阅读器渲染设计，完整第三方清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 本仓库作为上游的衍生作品，继续采用 **GNU General Public License v3.0（GPL-3.0）** 授权，详见 [LICENSE](LICENSE)。
+- 特别致谢上游原作者 **[ovo066](https://github.com/ovo066)** 以及 MoRead 的所有贡献者；没有上游项目就没有本分支。
+- 第三方组件及其许可声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `licenses/` 目录。
