@@ -2,7 +2,6 @@ package com.mozhi.reader.ai.chat
 
 import androidx.room.withTransaction
 import com.mozhi.reader.ai.client.ChatRole
-import com.mozhi.reader.ai.companion.LibraryBookScopes
 import com.mozhi.reader.core.database.MoReadDatabase
 import com.mozhi.reader.core.database.dao.ChatDao
 import com.mozhi.reader.core.database.entity.ConversationEntity
@@ -99,15 +98,7 @@ class AiChatRepository @Inject constructor(
     suspend fun getConversation(conversationId: Long): ConversationEntity? =
         chatDao.getConversation(conversationId)
 
-    suspend fun updateLibraryContext(conversationId: Long, userRoundId: String, scopes: String, bookIds: String) {
-        database.withTransaction {
-            require(chatDao.getConversation(conversationId)?.type == com.mozhi.reader.ai.companion.LibraryBookScopes.CONVERSATION_TYPE) { "话题已被删除" }
-            chatDao.updateLibraryScopes(conversationId, scopes)
-            chatDao.updateLibraryTurnBooks(conversationId, userRoundId, bookIds)
-        }
-    }
-
-    /** 该书 + 该角色最近一次伴读会话；没有则 null（首次发送时才建）。 */
+    /** 该书 + 该角色最近一次会话；没有则 null（首次发送时才建）。 */
     suspend fun findLatestConversation(
         bookId: Long,
         personaId: Long,
@@ -299,9 +290,6 @@ class AiChatRepository @Inject constructor(
                     memoryConsolidatedThroughMessageId = 0,
                     rollingSummary = "",
                     summarizedThroughMessageId = 0,
-                    bookScopesJson = if (source.type == LibraryBookScopes.CONVERSATION_TYPE) LibraryBookScopes.encode(
-                        LibraryBookScopes.retainedForHistory(source.bookScopesJson, sourceMessages.filter { it.role == "user" }.map { it.sourceBookIdsJson })
-                    ) else source.bookScopesJson,
                     createdAt = now,
                     updatedAt = now
                 )

@@ -124,12 +124,12 @@ class TabletBookshelfVisualTest {
                                             val drag = remember { ShelfCollectionDragState() }
                                             val entries = visibleBooks.map { ShelfEntry.Book(it) }
                                             if (layout == ShelfLayout.GRID) BookGrid(entries, visibleBooks.size, state, query, { query = it },
-                                                { openedBook = it }, { openedBook = it.book.id }, {}, { _, _ -> }, drag, { _, _ -> },
+                                                { openedBook = it }, { openedBook = it.book.id }, {}, {}, { _, _ -> }, drag, { _, _ -> },
                                                 { layout = it }, { gridColumns = it }, { filter = filter.copy(readState = it) },
                                                 { id, ungrouped -> filter = filter.copy(groupId = id, ungroupedOnly = ungrouped) },
                                                 {}, {}, {}, { filter = ShelfFilter() }, {}, {}, {}, { imported = true })
                                             else BookList(entries, visibleBooks.size, state, query, { query = it },
-                                                { openedBook = it }, { openedBook = it.book.id }, {}, { _, _ -> }, drag, { _, _ -> },
+                                                { openedBook = it }, { openedBook = it.book.id }, {}, {}, { _, _ -> }, drag, { _, _ -> },
                                                 { layout = it }, { gridColumns = it }, { filter = filter.copy(readState = it) },
                                                 { id, ungrouped -> filter = filter.copy(groupId = id, ungroupedOnly = ungrouped) },
                                                 {}, {}, {}, { filter = ShelfFilter() }, {}, {}, {}, { imported = true })

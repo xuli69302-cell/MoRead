@@ -70,7 +70,7 @@ import java.util.Calendar
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun VocabularyDialog(bookId: Long = 0, palette: ReaderPalette = companionChatPalette(),
+internal fun VocabularyDialog(bookId: Long = 0, palette: ReaderPalette = appDialogPalette(),
     onDismiss: () -> Unit, viewModel: EnglishLearningViewModel = hiltViewModel()) {
     ReaderToolDialog(onDismiss) { VocabularyPage(bookId, palette, onDismiss, viewModel) }
 }
@@ -84,7 +84,7 @@ internal fun VocabularyDialog(bookId: Long = 0, palette: ReaderPalette = compani
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun VocabularyPage(bookId: Long = 0, palette: ReaderPalette = companionChatPalette(),
+internal fun VocabularyPage(bookId: Long = 0, palette: ReaderPalette = appDialogPalette(),
     onBack: () -> Unit, viewModel: EnglishLearningViewModel = hiltViewModel(), panelBack: Boolean = false) {
     val settings by viewModel.readerSettings.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }

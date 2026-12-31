@@ -51,24 +51,16 @@ fun ReaderAiSheet(
     val request = state.request ?: return
     val listState = rememberLazyListState()
     var input by remember { mutableStateOf("") }
-    val timeline = remember(state.messages) { buildCompanionTimeline(state.messages) }
-    val liveExecutionSteps = remember(timeline, state.executionSteps) {
-        val historicalCallIds = timeline.filterIsInstance<CompanionTimelineItem.Process>()
-            .flatMap { it.steps }
-            .mapTo(hashSetOf()) { it.callId }
-        state.executionSteps.filterNot { it.callId in historicalCallIds }
-    }
-
     // 只在结构变化（消息条数、流式开始/结束、工具阶段）时定位到最新；
     // 流式正文逐 token 长高不再触发滚动——回答在视口下方生长，用户随时可以
     // 上滑回看而不会被拽回底部。
     LaunchedEffect(
-        timeline.size,
+        state.messages.size,
         state.streamingText != null,
         state.toolStatus,
-        liveExecutionSteps.size
+        state.executionSteps.size
     ) {
-        val itemCount = timeline.size + (if (state.streamingText != null) 1 else 0) + 1
+        val itemCount = state.messages.size + (if (state.streamingText != null) 1 else 0) + 1
         if (itemCount > 0) listState.scrollToItem(itemCount - 1)
     }
 
@@ -123,27 +115,16 @@ fun ReaderAiSheet(
                 .padding(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(timeline, key = CompanionTimelineItem::key) { item ->
-                when (item) {
-                    is CompanionTimelineItem.Bubble -> when (item.message.role) {
-                        "user" -> UserBubble(item.message.content, palette)
-                        else -> AssistantBubble(
-                            text = item.message.content,
-                            palette = palette,
-                            streaming = false,
-                            onCopy = { onCopy(item.message.content) }
-                        )
-                    }
-                    is CompanionTimelineItem.Process -> CompanionProcessCard(
-                        steps = item.steps,
-                        reasoning = item.reasoning,
+            items(state.messages, key = { it.id }) { message ->
+                if (message.role == "user") {
+                    UserBubble(message.content, palette)
+                } else {
+                    AssistantBubble(
+                        text = message.content,
                         palette = palette,
-                        isLive = false,
-                        stateKey = item.key
+                        streaming = false,
+                        onCopy = { onCopy(message.content) }
                     )
-                    is CompanionTimelineItem.Media -> Unit
-                    is CompanionTimelineItem.Chart -> CompanionChartCard(item.spec, palette)
-                    is CompanionTimelineItem.Document -> CompanionDocumentCard(item.spec, palette)
                 }
             }
             state.streamingText?.let { streaming ->
@@ -156,26 +137,14 @@ fun ReaderAiSheet(
                     )
                 }
             }
-            if (liveExecutionSteps.isNotEmpty()) {
-                item(key = "live-tool-timeline") {
-                    CompanionProcessCard(
-                        steps = liveExecutionSteps,
-                        reasoning = null,
-                        palette = palette,
-                        isLive = true,
-                        stateKey = "selection-live"
+            state.toolStatus?.let { status ->
+                item(key = "tool-status") {
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.accent,
+                        modifier = Modifier.padding(start = 4.dp, top = 2.dp)
                     )
-                }
-            } else {
-                state.toolStatus?.let { status ->
-                    item(key = "tool-status") {
-                        Text(
-                            text = status,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = palette.accent,
-                            modifier = Modifier.padding(start = 4.dp, top = 2.dp)
-                        )
-                    }
                 }
             }
             state.error?.let { error ->

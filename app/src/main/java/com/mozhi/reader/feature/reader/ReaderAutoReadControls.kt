@@ -107,7 +107,7 @@ internal fun AutoReadSettingsSheet(
             Slider(value = draft.pageIntervalSeconds.toFloat(), onValueChange = { draft = draft.copy(pageIntervalSeconds = it.roundToInt()) }, valueRange = 3f..120f)
         }
         if (speechActive) Text("请先暂停听书", color = MaterialTheme.colorScheme.error)
-        if (companionPaneVisible) Text("请先收起伴读面板", color = MaterialTheme.colorScheme.error)
+        if (companionPaneVisible) Text("请先收起侧边面板", color = MaterialTheme.colorScheme.error)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onStop) { Text("关闭") }
             Button(enabled = !speechActive && !companionPaneVisible, onClick = { onStart(draft.normalized()) }) { Text("开始阅读") }

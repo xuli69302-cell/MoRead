@@ -5,7 +5,7 @@ import com.mozhi.reader.R
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,6 +92,7 @@ internal fun BookGrid(
     onSearchChange: (String) -> Unit,
     onOpenBook: (Long) -> Unit,
     onBookEntryClick: (ShelfEntry.Book) -> Unit,
+    onBookDetailClick: (ShelfEntry.Book) -> Unit,
     onCollectionEntryClick: (ShelfEntry.Collection) -> Unit,
     onLongPress: (BookEntity, Rect) -> Unit,
     collectionDragState: ShelfCollectionDragState,
@@ -189,6 +190,7 @@ internal fun BookGrid(
                     selected = entry.book.id in state.selectedBookIds,
                     selectionMode = state.isSelectionMode,
                     onOpen = { onBookEntryClick(entry) },
+                    onOpenDetail = { onBookDetailClick(entry) },
                     onLongPress = { bounds -> onLongPress(entry.book, bounds) },
                     collectionDragState = collectionDragState,
                     onShelfDrop = onShelfDrop,
@@ -215,6 +217,7 @@ internal fun BookList(
     onSearchChange: (String) -> Unit,
     onOpenBook: (Long) -> Unit,
     onBookEntryClick: (ShelfEntry.Book) -> Unit,
+    onBookDetailClick: (ShelfEntry.Book) -> Unit,
     onCollectionEntryClick: (ShelfEntry.Collection) -> Unit,
     onLongPress: (BookEntity, Rect) -> Unit,
     collectionDragState: ShelfCollectionDragState,
@@ -303,6 +306,7 @@ internal fun BookList(
                     selected = entry.book.id in state.selectedBookIds,
                     selectionMode = state.isSelectionMode,
                     onOpen = { onBookEntryClick(entry) },
+                    onOpenDetail = { onBookDetailClick(entry) },
                     onLongPress = { bounds -> onLongPress(entry.book, bounds) },
                     collectionDragState = collectionDragState,
                     onShelfDrop = onShelfDrop,
@@ -327,6 +331,7 @@ private fun GridBookItem(
     selected: Boolean,
     selectionMode: Boolean,
     onOpen: () -> Unit,
+    onOpenDetail: () -> Unit,
     onLongPress: (Rect) -> Unit,
     collectionDragState: ShelfCollectionDragState,
     onShelfDrop: (BookEntity, ShelfDrop) -> Unit,
@@ -363,7 +368,8 @@ private fun GridBookItem(
                     RoundedCornerShape(moReadMetrics().radiusFor(12))
                 ) else Modifier
             )
-            .clickable(onClick = onOpen)
+            // 长按由 collectionDragSource 派发（封面→详情，其余→快捷操作），这里吞掉自身的长按点击，避免同时打开阅读器。
+            .combinedClickable(onClick = onOpen, onLongClick = {})
             .collectionDragSource(
                 book = book,
                 bounds = { bounds },
@@ -375,6 +381,7 @@ private fun GridBookItem(
                 state = collectionDragState,
                 onDrop = onShelfDrop,
                 onLongPressOnly = onLongPress,
+                onCoverLongPress = onOpenDetail,
                 reorderActions = reorderActions
             )
     ) {
@@ -385,6 +392,7 @@ private fun GridBookItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.69f)
+                    .testTag("book-cover")
                     .onGloballyPositioned {
                         coverBounds = it.boundsInRoot()
                     }
@@ -404,7 +412,7 @@ private fun GridBookItem(
             style = MaterialTheme.typography.titleSmall,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 9.dp)
+            modifier = Modifier.testTag("book-title").padding(top = 9.dp)
         )
         Text(
             text = book.author.ifBlank { "未知作者" },
@@ -424,6 +432,7 @@ private fun ListBookItem(
     selected: Boolean,
     selectionMode: Boolean,
     onOpen: () -> Unit,
+    onOpenDetail: () -> Unit,
     onLongPress: (Rect) -> Unit,
     collectionDragState: ShelfCollectionDragState,
     onShelfDrop: (BookEntity, ShelfDrop) -> Unit,
@@ -463,7 +472,7 @@ private fun ListBookItem(
                     RoundedCornerShape(4.dp)
                 ) else Modifier
             )
-            .clickable(onClick = onOpen)
+            .combinedClickable(onClick = onOpen, onLongClick = {})
             .collectionDragSource(
                 book = book,
                 bounds = { bounds },
@@ -475,6 +484,7 @@ private fun ListBookItem(
                 state = collectionDragState,
                 onDrop = onShelfDrop,
                 onLongPressOnly = onLongPress,
+                onCoverLongPress = onOpenDetail,
                 reorderActions = reorderActions
             )
     ) {
@@ -486,6 +496,7 @@ private fun ListBookItem(
                 book = book,
                 modifier = Modifier
                     .size(width = 68.dp, height = 96.dp)
+                    .testTag("book-cover")
                     .onGloballyPositioned {
                         coverBounds = it.boundsInRoot()
                     }
@@ -520,7 +531,8 @@ private fun ListBookItem(
                         book.title,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("book-title")
                     )
                 }
                 Text(

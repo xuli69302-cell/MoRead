@@ -43,7 +43,7 @@ class BackupSettingsStore @Inject constructor(
         BackupSettings(
             webDavUrl = preferences[URL].orEmpty(),
             username = preferences[USERNAME].orEmpty(),
-            remoteDirectory = preferences[REMOTE_DIRECTORY] ?: "MoRead",
+            remoteDirectory = preferences[REMOTE_DIRECTORY] ?: "LocalReader",
             autoBackup = (preferences[AUTO_BACKUP] ?: false) && !retiredProviderSelected,
             lastBackupAt = preferences[LAST_BACKUP] ?: 0L
         )
@@ -55,7 +55,7 @@ class BackupSettingsStore @Inject constructor(
         dataStore.edit { preferences ->
             preferences[URL] = settings.webDavUrl.trim()
             preferences[USERNAME] = settings.username.trim()
-            preferences[REMOTE_DIRECTORY] = settings.remoteDirectory.trim().ifBlank { "MoRead" }
+            preferences[REMOTE_DIRECTORY] = settings.remoteDirectory.trim().ifBlank { "LocalReader" }
             preferences[AUTO_BACKUP] = settings.autoBackup
             clearRetiredGoogleDrivePreferences(preferences)
         }

@@ -8,7 +8,7 @@ sealed class AiClientException(message: String, cause: Throwable? = null) :
     Exception(message, cause) {
 
     class NotConfigured(roleLabel: String) :
-        AiClientException("尚未配置$roleLabel，请到 设置 → AI 服务 添加并分配一个 Provider")
+        AiClientException("尚未配置$roleLabel，请先配置对应的模型服务")
 
     class MissingKey(providerName: String) :
         AiClientException("Provider「$providerName」还没有保存 API Key")

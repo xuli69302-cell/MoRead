@@ -30,12 +30,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.BorderColor
-import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
@@ -43,17 +41,12 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Colorize
 import androidx.compose.material.icons.outlined.FontDownload
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Storage
@@ -128,8 +121,6 @@ fun SettingsScreen(
     contentPadding: PaddingValues,
     onOpenReading: () -> Unit,
     onOpenTts: () -> Unit,
-    onOpenAiServices: () -> Unit,
-    onOpenAi: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenData: () -> Unit,
     onOpenAbout: () -> Unit,
@@ -144,7 +135,7 @@ fun SettingsScreen(
         item {
             MoReadSection(title = stringResource(R.string.settings_section_reading), icon = Icons.AutoMirrored.Outlined.MenuBook, tone = SemanticSlot.READING) {
                 MoReadRow(icon = Icons.Outlined.BorderColor, title = stringResource(R.string.settings_review),
-                    subtitle = stringResource(R.string.settings_review_summary), onClick = onOpenReadingReview)
+                    subtitle = "重读摘录、回顾想法与批注", onClick = onOpenReadingReview)
                 MoReadRowDivider()
                 MoReadRow(
                     icon = Icons.Outlined.Palette,
@@ -163,23 +154,6 @@ fun SettingsScreen(
                 // 词典与生词本同属外语学习，首页只留一个入口。
                 MoReadRow(icon = Icons.Outlined.Translate, title = stringResource(R.string.settings_language_learning),
                     subtitle = stringResource(R.string.settings_language_learning_summary), onClick = onOpenLanguage)
-            }
-        }
-        item {
-            MoReadSection(title = stringResource(R.string.settings_section_ai), icon = Icons.Outlined.AutoAwesome, tone = SemanticSlot.AI) {
-                MoReadRow(
-                    icon = Icons.Outlined.Hub,
-                    title = stringResource(R.string.settings_ai_services),
-                    subtitle = aiServiceSummary(state.providers.size, state.models.size),
-                    onClick = onOpenAiServices
-                )
-                MoReadRowDivider()
-                MoReadRow(
-                    icon = Icons.Outlined.Psychology,
-                    title = stringResource(R.string.settings_companion),
-                    subtitle = stringResource(R.string.settings_companion_summary),
-                    onClick = onOpenAi
-                )
             }
         }
         item {
@@ -208,55 +182,6 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_about_summary, BuildConfig.VERSION_NAME),
                     onClick = onOpenAbout
                 )
-            }
-        }
-    }
-}
-@Composable
-fun AiAndCompanionSettingsScreen(
-    onBack: () -> Unit,
-    onOpenAiServices: () -> Unit,
-    onOpenAnnotationLimits: () -> Unit,
-    onOpenWebSearch: () -> Unit,
-    onOpenGlobalPresets: () -> Unit,
-    onOpenUserMasks: () -> Unit,
-    onOpenTtsSettings: () -> Unit,
-    onOpenVoiceLibrary: () -> Unit,
-    onOpenImageGenSettings: () -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel(),
-    onOpenChatDisplay: () -> Unit = {},
-    onOpenProactive: () -> Unit = {},
-    onOpenMemory: () -> Unit = {}
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    // 一级只放入口与一行状态摘要；开关都收进二级页，第一次打开不必读完二十行。
-    MoReadSecondaryPage(title = stringResource(R.string.settings_ai_companion_title), onBack = onBack) {
-        item {
-            MoReadSection(title = stringResource(R.string.settings_ai_services), icon = Icons.Outlined.AutoAwesome, tone = SemanticSlot.AI) {
-                MoReadRow(icon = Icons.Outlined.Hub, title = stringResource(R.string.settings_ai_services), subtitle = aiServiceSummary(state.providers.size, state.models.size), onClick = onOpenAiServices)
-                MoReadRowDivider()
-                MoReadRow(icon = Icons.Outlined.Language, title = stringResource(R.string.settings_web_search), subtitle = stringResource(R.string.settings_web_search_summary), onClick = onOpenWebSearch)
-                MoReadRowDivider()
-                MoReadRow(icon = Icons.Outlined.Tune, title = stringResource(R.string.settings_global_presets), subtitle = stringResource(R.string.settings_global_presets_summary), onClick = onOpenGlobalPresets)
-                MoReadRowDivider()
-                MoReadRow(icon = Icons.Outlined.PersonOutline, title = stringResource(R.string.settings_user_masks), subtitle = stringResource(R.string.settings_user_masks_summary), onClick = onOpenUserMasks)
-            }
-        }
-        item {
-            MoReadSection(title = stringResource(R.string.settings_section_companion_behavior), icon = Icons.Outlined.Psychology, tone = SemanticSlot.READING) {
-                MoReadRow(icon = Icons.Outlined.ChatBubbleOutline, title = stringResource(R.string.settings_chat_display), subtitle = stringResource(R.string.settings_chat_display_summary), onClick = onOpenChatDisplay)
-                MoReadRowDivider()
-                MoReadRow(icon = Icons.Outlined.Bolt, title = stringResource(R.string.settings_section_proactive), subtitle = proactiveSummary(state), onClick = onOpenProactive)
-                MoReadRowDivider()
-                MoReadRow(icon = Icons.Outlined.Bookmarks, title = stringResource(R.string.settings_section_memory), subtitle = memorySummary(state), onClick = onOpenMemory)
-            }
-        }
-        item {
-            MoReadSection(title = stringResource(R.string.settings_section_voice_image), icon = Icons.Outlined.GraphicEq, tone = SemanticSlot.KNOWLEDGE) {
-                // 朗读引擎与首页「朗读」是同一页，这里只留音色库与生图。
-                MoReadRow(icon = Icons.Outlined.LibraryMusic, title = stringResource(R.string.settings_voice_library), subtitle = stringResource(R.string.settings_voice_library_summary), onClick = onOpenVoiceLibrary)
-                MoReadRowDivider()
-                MoReadRow(icon = Icons.Outlined.Brush, title = stringResource(R.string.settings_image_gen), subtitle = stringResource(R.string.settings_image_gen_summary), onClick = onOpenImageGenSettings)
             }
         }
     }
@@ -403,7 +328,7 @@ internal fun AppearanceCard(
 
         AppearanceDimension(
             title = stringResource(R.string.settings_semantic_harmony),
-            hint = stringResource(R.string.settings_semantic_harmony_hint),
+            hint = "图标与内置标签可使用配套色，也可统一跟随强调色",
             options = SemanticHarmony.entries,
             selected = appearance.semanticHarmony,
             onSelect = onSemanticHarmonyChange,
@@ -666,12 +591,6 @@ private fun ShelfLayout.labelRes(): Int = when (this) {
     ShelfLayout.GRID -> R.string.shelf_layout_grid
     ShelfLayout.LIST -> R.string.shelf_layout_list
 }
-
-/** AI 服务入口行的副标题：没配过就写引导语，配过就报数。 */
-@Composable
-private fun aiServiceSummary(providers: Int, models: Int): String =
-    if (providers == 0) stringResource(R.string.settings_ai_services_empty)
-    else stringResource(R.string.settings_ai_services_counts, providers, models)
 
 /** 一个外观维度：小标题 + 一行说明 + 分段选择。 */
 @Composable

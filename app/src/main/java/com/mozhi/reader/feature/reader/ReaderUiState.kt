@@ -1,6 +1,5 @@
 package com.mozhi.reader.feature.reader
 
-import com.mozhi.reader.ai.companion.ProactiveAnnotationBatchResult
 import com.mozhi.reader.core.database.entity.AnnotationColors
 import com.mozhi.reader.core.database.entity.AnnotationEntity
 import com.mozhi.reader.core.database.entity.AnnotationStyle
@@ -24,7 +23,6 @@ data class ReaderUiState(
     /** 有讨论回复的批注 id：纯高亮有讨论时也要显示评论小点。 */
     val repliedAnnotationIds: Set<Long> = emptySet(),
     val showAiAnnotations: Boolean = true,
-    val annotationNotice: ReaderAnnotationNotice? = null,
     /** 即划即改：上次使用的划线样式与颜色。 */
     val lastAnnotationStyle: AnnotationStyle = AnnotationStyle.HIGHLIGHT,
     val lastAnnotationColor: String = AnnotationColors.AMBER,
@@ -48,8 +46,6 @@ data class ReaderUiState(
 )
 
 data class ReaderTranslationState(val busy: Boolean = false, val done: Int = 0, val total: Int = 0, val message: String? = null)
-
-data class ReaderAnnotationNotice(val result: ProactiveAnnotationBatchResult, val message: String)
 
 data class ReadingDayStat(
     val epochDay: Long,

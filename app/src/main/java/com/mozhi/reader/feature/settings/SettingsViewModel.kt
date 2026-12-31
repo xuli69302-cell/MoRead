@@ -3,13 +3,7 @@ package com.mozhi.reader.feature.settings
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mozhi.reader.ai.embedding.EmbeddingProgressTracker
-import com.mozhi.reader.ai.embedding.LibraryEmbeddingProgress
-import com.mozhi.reader.ai.persona.PersonaRepository
-import com.mozhi.reader.ai.provider.AiProviderRepository
-import com.mozhi.reader.core.database.entity.AiModelEntity
-import com.mozhi.reader.core.database.entity.AiProviderEntity
-import com.mozhi.reader.core.database.entity.ModelRole
+import com.mozhi.reader.core.database.dao.PersonaDao
 import com.mozhi.reader.core.database.entity.PersonaEntity
 import com.mozhi.reader.core.datastore.BookProactiveAnnotationLimits
 import com.mozhi.reader.core.datastore.CompanionAutonomySettings
@@ -43,12 +37,6 @@ import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     val isLoaded: Boolean = false,
-    val providers: List<AiProviderEntity> = emptyList(),
-    /** All models across providers, in provider order. */
-    val models: List<AiModelEntity> = emptyList(),
-    /** role → assigned modelId. */
-    val assignments: Map<ModelRole, Long?> = emptyMap(),
-    val embeddingProgress: LibraryEmbeddingProgress = LibraryEmbeddingProgress(),
     val appearance: AppearanceSettings = AppearanceSettings(),
     val shelfLayout: ShelfLayout = ShelfLayout.GRID,
     val suggestionRepliesEnabled: Boolean = true,
@@ -72,14 +60,12 @@ sealed interface SettingsEvent {
     data class ShowMessage(val message: String) : SettingsEvent
 }
 
-/** 设置主页：Provider 列表（编辑与模型管理在 provider/{id} 二级页）、模型分配、外观、应用。 */
+/** 设置主页：外观、书架与本地数据状态。 */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val providerRepository: AiProviderRepository,
     private val readerSettingsRepository: ReaderSettingsRepository,
-    private val embeddingProgressTracker: EmbeddingProgressTracker,
     private val storageRepository: StorageRepository,
-    personaRepository: PersonaRepository,
+    personaDao: PersonaDao,
     annotationRepository: com.mozhi.reader.core.library.AnnotationRepository,
     annotationQuota: com.mozhi.reader.core.datastore.ProactiveAnnotationQuota,
     private val mediaService: com.mozhi.reader.ai.media.AiMediaGenerationService
@@ -148,39 +134,18 @@ class SettingsViewModel @Inject constructor(
         )
     }
 
-    private data class AiConfig(
-        val providers: List<AiProviderEntity>,
-        val models: List<AiModelEntity>,
-        val assignments: List<com.mozhi.reader.core.database.entity.ModelAssignmentEntity>,
-        val embeddingProgress: LibraryEmbeddingProgress
-    )
-
-    private val aiConfig = combine(
-        providerRepository.observeProviders(),
-        providerRepository.observeModels(),
-        providerRepository.observeAssignments(),
-        embeddingProgressTracker.observeLibrary()
-    ) { providers, models, assignments, embeddingProgress ->
-        AiConfig(providers, models, assignments, embeddingProgress)
-    }
-
-    private val companions = combine(personaRepository.observePersonas(), readerSettingsRepository.activePersonaId) { personas, active ->
+    private val companions = combine(personaDao.observePersonas(), readerSettingsRepository.activePersonaId) { personas, active ->
         personas to active
     }
 
     val uiState = combine(
-        aiConfig,
         readerSettingsRepository.appearance,
         appPrefs,
         working,
         storage
-    ) { ai, appearance, prefs, isWorking, usage ->
+    ) { appearance, prefs, isWorking, usage ->
         SettingsUiState(
             isLoaded = true,
-            providers = ai.providers,
-            models = ai.models,
-            assignments = ai.assignments.associate { it.role to it.modelId },
-            embeddingProgress = ai.embeddingProgress,
             appearance = appearance,
             shelfLayout = prefs.shelfLayout,
             translationTarget = prefs.translationTarget,
@@ -228,25 +193,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setCompanionOrbVisible(visible: Boolean) {
         viewModelScope.launch { readerSettingsRepository.setCompanionOrbVisible(visible) }
-    }
-
-    fun assignModel(role: ModelRole, modelId: Long?) {
-        viewModelScope.launch {
-            runCatching { providerRepository.assign(role, modelId) }
-                .onFailure { error ->
-                    eventChannel.send(
-                        SettingsEvent.ShowMessage(error.message ?: "该模型与角色能力不兼容")
-                    )
-                }
-        }
-    }
-
-    fun retryEmbedding() {
-        viewModelScope.launch { embeddingProgressTracker.retryAll() }
-    }
-
-    fun rebuildEmbedding() {
-        viewModelScope.launch { embeddingProgressTracker.rebuildAll() }
     }
 
     fun setThemeMode(mode: ThemeMode) {

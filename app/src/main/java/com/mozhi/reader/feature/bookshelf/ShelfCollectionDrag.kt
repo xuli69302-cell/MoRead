@@ -290,6 +290,7 @@ internal fun Modifier.collectionDragSource(
     state: ShelfCollectionDragState,
     onDrop: (BookEntity, ShelfDrop) -> Unit,
     onLongPressOnly: (Rect) -> Unit,
+    onCoverLongPress: (() -> Unit)? = null,
     reorderActions: List<CustomAccessibilityAction> = emptyList()
 ): Modifier {
     val currentBook by rememberUpdatedState(book)
@@ -297,14 +298,17 @@ internal fun Modifier.collectionDragSource(
     val currentCoverBounds by rememberUpdatedState(coverBounds)
     val currentOnDrop by rememberUpdatedState(onDrop)
     val currentOnLongPress by rememberUpdatedState(onLongPressOnly)
+    val currentOnCoverLongPress by rememberUpdatedState(onCoverLongPress)
     val hapticFeedback by rememberUpdatedState(LocalHapticFeedback.current)
     return pointerInput(book.id, enabled, horizontal, allowMerge, pinnableContainer, state) {
         if (!enabled) return@pointerInput
         var pinnedHandle: PinnableContainer.PinnedHandle? = null
+        var startedOnCover = false
         detectDragGesturesAfterLongPress(
             onDragStart = { local ->
                 pinnedHandle = pinnableContainer?.pin()
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                startedOnCover = currentCoverBounds().contains(currentBounds().topLeft + local)
                 state.begin(
                     book = currentBook,
                     start = currentBounds().topLeft + local,
@@ -324,13 +328,18 @@ internal fun Modifier.collectionDragSource(
                 when {
                     result == null -> Unit
                     result.drop != null -> currentOnDrop(result.source, result.drop)
-                    result.showLongPressMenu -> currentOnLongPress(currentBounds())
+                    result.showLongPressMenu -> {
+                        val coverLongPress = currentOnCoverLongPress
+                        if (startedOnCover && coverLongPress != null) coverLongPress()
+                        else currentOnLongPress(currentBounds())
+                    }
                 }
             },
             onDragCancel = {
                 state.cancel()
                 pinnedHandle?.release()
                 pinnedHandle = null
+                startedOnCover = false
             }
         )
     }.semantics {
@@ -339,7 +348,14 @@ internal fun Modifier.collectionDragSource(
                 currentOnLongPress(currentBounds())
                 true
             }
-            customActions = reorderActions
+            customActions = reorderActions + listOfNotNull(
+                currentOnCoverLongPress?.let { action ->
+                    CustomAccessibilityAction("书籍详情") {
+                        action()
+                        true
+                    }
+                }
+            )
         }
     }
 }

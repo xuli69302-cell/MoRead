@@ -217,7 +217,7 @@ class ReaderImageImporter @Inject constructor(
             "图片正在用作人物、画风或插图配方的参考，请先解除引用"
         }
         require(database.personaDao().getPersonas().none { it.avatarPath == image.filePath }) {
-            "图片正在用作伴读头像，请先更换头像后再删除"
+            "图片正在用作角色头像，请先更换头像后再删除"
         }
         settingsRepository.removeReaderImage(image.id)
         val file = File(image.filePath).canonicalFile

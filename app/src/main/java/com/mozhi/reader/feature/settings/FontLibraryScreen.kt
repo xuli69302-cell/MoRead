@@ -115,7 +115,7 @@ fun FontLibraryScreen(
                 ) {
                     item {
                         Column {
-                            Text("应用字体用于书架、设置和伴读界面；不会改变书籍的正文字体。", style = MaterialTheme.typography.bodySmall)
+                            Text("应用字体用于书架和设置界面；不会改变书籍的正文字体。", style = MaterialTheme.typography.bodySmall)
                             TextButton(onClick = { viewModel.selectForApp(null) }, enabled = state.selectedAppFontId != null && !state.isWorking) {
                                 Text(if (state.selectedAppFontId == null) "应用正在使用默认字体" else "应用字体恢复默认")
                             }

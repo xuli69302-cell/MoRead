@@ -68,11 +68,10 @@ class TabletSettingsVisualTest {
                             rootComposable("bookshelf", expanded) { Text("书库") }
                             rootComposable("settings", expanded) {
                                 if (expanded) SettingsDetailPane(true) { ReadingAppearanceSettingsScreen({}, { nav.navigate("font-library") }, {}, vm) }
-                                else SettingsScreen(PaddingValues(), { nav.navigate("settings-reading") }, {}, {}, { nav.navigate("settings-ai") }, {}, {}, {}, vm,
+                                else SettingsScreen(PaddingValues(), { nav.navigate("settings-reading") }, {}, {}, {}, {}, vm,
                                     onOpenDictionaries = { nav.navigate("settings-dictionaries") }, onOpenVocabulary = { nav.navigate("settings-vocabulary") })
                             }
                             settingsComposable("settings-reading", nav) { ReadingAppearanceSettingsScreen({ nav.popBackStack() }, { nav.navigate("font-library") }, {}, vm) }
-                            settingsComposable("settings-ai", nav) { AiAndCompanionSettingsScreen({ nav.popBackStack() }, {}, {}, {}, {}, {}, {}, {}, {}, vm) }
                             settingsComposable("font-library", nav) { MoReadSecondaryPage("字体库", { nav.popBackStack() }) { item { Text("已导入字体") } } }
                             settingsComposable("settings-dictionaries", nav) { DictionaryManagerPage({ nav.popBackStack() }, english) }
                             settingsComposable("settings-vocabulary", nav) { VocabularyPage(onBack = { nav.popBackStack() }, viewModel = english) }
@@ -86,27 +85,6 @@ class TabletSettingsVisualTest {
                 }
             }
         }
-    }
-
-    @Test fun categoriesKeepTheirScrollAndWindowNarrowingKeepsTheOpenDetail() {
-        show()
-        compose.onNodeWithTag("settings-sidebar").assertIsDisplayed()
-        capture("tablet-settings-appearance.png")
-        compose.onNodeWithText("夜间").performClick()
-        assertEquals(ThemeMode.DARK, state.value.appearance.themeMode)
-        capture("tablet-settings-dark.png")
-        compose.onNodeWithText("日间").performClick()
-        compose.onNodeWithText("伴读与联网").performClick()
-        compose.onNodeWithText("生图 API").performScrollTo().assertIsDisplayed()
-        val anchor = scroll()
-        capture("tablet-settings-companion.png")
-        sidebar("阅读与外观").performClick()
-        sidebar("伴读与联网").performClick()
-        assertEquals(anchor, scroll(), .01f)
-        compose.runOnIdle { narrow = true }
-        compose.onNodeWithTag("settings-sidebar").assertDoesNotExist()
-        compose.onNodeWithContentDescription("返回").assertIsDisplayed()
-        compose.onNodeWithText("生图 API").assertExists()
     }
 
     @Test @Config(qualifiers = "zh-rCN-w900dp-h1200dp-mdpi")

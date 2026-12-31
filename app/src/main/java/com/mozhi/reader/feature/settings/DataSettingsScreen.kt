@@ -166,7 +166,7 @@ fun DataSettingsScreen(
         })
     }
     eraseTarget?.let { book ->
-        StorageConfirmation("彻底删除《${book.title}》的记录？", "阅读统计、进度、书签、笔记、批注、书内对话、附件及 AI 插图都将永久删除。书库伴读的跨书话题独立保留，请在话题历史中单独删除。建议先备份或导出，无法撤销。",
+        StorageConfirmation("彻底删除《${book.title}》的记录？", "阅读统计、进度、书签、笔记、批注、附件及 AI 插图都将永久删除。建议先备份或导出，无法撤销。",
             { eraseTarget = null }, { eraseTarget = null; viewModel.remove(book, true) })
     }
 }

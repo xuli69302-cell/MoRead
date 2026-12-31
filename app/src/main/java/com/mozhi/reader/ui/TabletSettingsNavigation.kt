@@ -41,8 +41,6 @@ internal enum class SettingsDestination(
     TTS("tts-settings", R.string.settings_tts, Icons.Outlined.RecordVoiceOver, R.string.settings_section_reading),
     DICTIONARIES("settings-dictionaries", R.string.settings_dictionaries, Icons.AutoMirrored.Outlined.MenuBook, R.string.settings_section_reading),
     VOCABULARY("settings-vocabulary", R.string.settings_vocabulary, Icons.Outlined.Bookmarks, R.string.settings_section_reading),
-    SERVICES("ai-services", R.string.settings_ai_services, Icons.Outlined.Hub, R.string.settings_section_ai),
-    COMPANION("settings-ai", R.string.settings_companion, Icons.Outlined.AutoAwesome, R.string.settings_section_ai),
     BACKUP("backup-settings", R.string.settings_backup, Icons.Outlined.CloudSync, R.string.settings_group_data_app),
     STORAGE("settings-data", R.string.settings_storage, Icons.Outlined.Storage, R.string.settings_group_data_app),
     ABOUT("settings-about", R.string.settings_about, Icons.Outlined.Info, R.string.settings_group_data_app)
@@ -54,10 +52,6 @@ internal fun settingsDestination(route: String?): SettingsDestination? = when (r
     "tts-settings", "tts-voices", "speech-cache" -> SettingsDestination.TTS
     "settings-dictionaries", "settings-language" -> SettingsDestination.DICTIONARIES
     "settings-vocabulary" -> SettingsDestination.VOCABULARY
-    "ai-services", "provider/{providerId}" -> SettingsDestination.SERVICES
-    "settings-ai", "annotation-limits", "annotation-prompts", "web-search-settings",
-    "image-gen-settings", "global-presets", "user-masks",
-    "settings-chat-display", "settings-proactive", "settings-memory" -> SettingsDestination.COMPANION
     "backup-settings" -> SettingsDestination.BACKUP
     "settings-data" -> SettingsDestination.STORAGE
     "settings-about", "api-log" -> SettingsDestination.ABOUT

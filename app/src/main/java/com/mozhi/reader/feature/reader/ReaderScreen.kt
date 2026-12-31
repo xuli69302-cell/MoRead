@@ -148,7 +148,6 @@ internal data class TextEditDraft(
 fun ReaderScreen(
     bookId: Long,
     onBack: () -> Unit,
-    onOpenCompanionChat: (Long) -> Unit = {},
     onOpenListenPlayer: (Long) -> Unit = {},
     /** 演出模式：从当前页首所在的原文位置开演（章节序号、章内 UTF-16 原文坐标）。 */
     onOpenStage: (bookId: Long, chapterIndex: Int, sourceOffset: Int) -> Unit = { _, _, _ -> },
@@ -157,23 +156,16 @@ fun ReaderScreen(
     onPendingLocateConsumed: (ReaderLocateRequest) -> Unit = {},
     viewModel: ReaderViewModel = hiltViewModel(),
     aiViewModel: ReaderAiViewModel = hiltViewModel(),
-    companionViewModel: ReaderCompanionViewModel = hiltViewModel(),
     selectionMediaViewModel: ReaderSelectionMediaViewModel = hiltViewModel(),
     listenViewModel: ReaderListenViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val aiState by aiViewModel.uiState.collectAsStateWithLifecycle()
-    val companionState by companionViewModel.uiState.collectAsStateWithLifecycle()
     val selectionMediaState by selectionMediaViewModel.uiState.collectAsStateWithLifecycle()
     val listenState by listenViewModel.state.collectAsStateWithLifecycle()
     val sleepTimer by listenViewModel.sleepTimer.collectAsStateWithLifecycle()
     val wideWindow = com.mozhi.reader.ui.rememberMoReadWindowWidth() ==
         com.mozhi.reader.ui.MoReadWindowWidth.EXPANDED
-    val companionPaneVisible = wideWindow && state.settings.companionSidePaneEnabled
-    val openCompanion: () -> Unit = {
-        if (wideWindow) viewModel.setCompanionSidePaneEnabled(!companionPaneVisible)
-        else onOpenCompanionChat(bookId)
-    }
     val snackbarHostState = remember { SnackbarHostState() }
     var imageStudioEntry by remember(bookId) { mutableStateOf<com.mozhi.reader.feature.illustration.StudioEntry?>(null) }
     val screenState = rememberReaderScreenState(bookId)
@@ -411,7 +403,7 @@ fun ReaderScreen(
     LaunchedEffect(screenState.activeSheet) { if (screenState.activeSheet != ReaderSheet.CONTENTS) contentsInitialTab = 0 }
     val speechActive = listenState?.isPlaying == true || selectionMediaState.isPlaying || selectionMediaState.isWorking
     val generatedImageVisible = selectionMediaState.imagePath != null
-    val autoReadBlockedByUi = screenState.blocksAutoRead(companionPaneVisible, generatedImageVisible)
+    val autoReadBlockedByUi = screenState.blocksAutoRead(false, generatedImageVisible)
     val pageInputAllowed = screenState.allowsPageInput(contentVisible, generatedImageVisible)
     LaunchedEffect(autoRead.phase, autoReadBlockedByUi, speechActive, readerStarted, contentVisible, state.settings.pageMode, state.errorMessage) {
         when {
@@ -425,7 +417,7 @@ fun ReaderScreen(
     }
     val hardwareKeys = remember(bookId) { ReaderHardwareKeyDispatcher() }
     val hardwareKeySettings by rememberUpdatedState(state.settings)
-    val canTurnWithHardwareKey by rememberUpdatedState(pageInputAllowed && readerResumed && !companionPaneVisible && screenState.dictionaryHit == null)
+    val canTurnWithHardwareKey by rememberUpdatedState(pageInputAllowed && readerResumed && screenState.dictionaryHit == null)
     DisposableEffect(activity, bookId) {
         val host = activity as? MainActivity
         host?.setReaderHardwareKeyHandler { event ->
@@ -453,9 +445,9 @@ fun ReaderScreen(
             showLoadingHint = true
         }
     }
-    // AI 批注开关只影响阅读页渲染；关闭时角色划线与标记不再出现（详情页仍可回顾）
+    // AI 批注开关只影响阅读页渲染；关闭时历史 AI 划线与标记不再出现（详情页仍可回顾）
     val annotationScope = state.book?.let {
-        com.mozhi.reader.core.retrieval.ReadingScopeResolver.resolve(companionState.spoilerProtectionEnabled, it)
+        com.mozhi.reader.core.retrieval.ReadingScopeResolver.resolve(true, it)
     } ?: com.mozhi.reader.core.retrieval.ReadingScope.upto(0, 0)
     val visibleAnnotations = remember(state.annotations, state.showAiAnnotations) {
         com.mozhi.reader.core.retrieval.AnnotationVisibility.forDisplay(state.annotations, state.showAiAnnotations)
@@ -498,20 +490,18 @@ fun ReaderScreen(
     }
     val buttonMarks = remember(illustrationMarks, embeddedArtIds) { illustrationMarks.filter { it.id !in embeddedArtIds } }
     val artCaption = stringResource(R.string.reader_embedded_art_caption)
-    val artCaptionBy = stringResource(R.string.reader_embedded_art_caption_persona)
     // 段评只改变划线上的小点，不参与分页；异步返回时正文和翻页快照保持原位。
-    LaunchedEffect(buttonMarks, embeddedArtIds, visibleIllustrations, companionState.personas) {
+    LaunchedEffect(buttonMarks, embeddedArtIds, visibleIllustrations) {
         val reservations = buttonMarks.map {
             it.chapterIndex to InlineMarkerReservation(it.endCharOffset, InlineMarkerKind.ILLUSTRATION)
         }.distinct().groupBy({ it.first }, { it.second })
         viewModel.contentController.setInlineMarkers(reservations)
         val art = illustrationMarks.filter { it.id in embeddedArtIds }.mapNotNull { mark ->
             val image = visibleIllustrations.firstOrNull { it.id == mark.id } ?: return@mapNotNull null
-            val by = image.createdByPersonaId?.let { id -> companionState.personas.firstOrNull { it.id == id }?.name }
             mark.chapterIndex to com.mozhi.reader.feature.reader.engine.EmbeddedArt(
                 anchor = mark.startCharOffset, imagePath = image.imagePath,
                 pixelWidth = image.pixelWidth, pixelHeight = image.pixelHeight,
-                caption = by?.let { String.format(artCaptionBy, it) } ?: artCaption
+                caption = artCaption
             )
         }.groupBy({ it.first }, { it.second })
         viewModel.contentController.setEmbeddedArt(art)
@@ -519,8 +509,6 @@ fun ReaderScreen(
     val threadAnnotations = screenState.annotationThread?.let { key ->
         visibleAnnotations.filter { it.id in key.annotationIds }
     }.orEmpty()
-
-    LaunchedEffect(bookId) { companionViewModel.bind(bookId) }
 
     // 翻页/跳章即收起样式浮条
     LaunchedEffect(state.currentChapterIndex, state.pageIndex) { screenState.inkFloater = null }
@@ -721,31 +709,8 @@ fun ReaderScreen(
         )
     )
 
-    BackHandler(enabled = companionPaneVisible && screenState.activeSheet == null && !screenState.detailsVisible && !screenState.typographyCardVisible) {
-        viewModel.setCompanionSidePaneEnabled(false)
-    }
-    ReaderCompanionLayout(
-        companionVisible = companionPaneVisible,
-        modifier = Modifier.fillMaxSize().background(palette.background).pauseAutoReadOnTouch(autoRead),
-        companion = {
-            CompanionChatPane(
-                bookId = bookId,
-                onClose = { viewModel.setCompanionSidePaneEnabled(false) },
-                companionViewModel = companionViewModel,
-                mediaViewModel = selectionMediaViewModel,
-                onLocateInBook = { chapter, start, end, anchor ->
-                    coroutineScope.launch {
-                        val range = viewModel.resolveSourceRange(chapter, start, end, anchor)
-                        if (range != null) {
-                            viewModel.goToPosition(chapter, range.start)
-                            screenState.locateHighlight = com.mozhi.reader.feature.reader.engine.TransientHighlightSpan(
-                                chapterIndex = chapter, startCharOffset = range.start, endCharOffset = range.end
-                            )
-                        }
-                    }
-                }
-            )
-        }
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.background).pauseAutoReadOnTouch(autoRead)
     ) {
         when {
             state.errorMessage != null -> ReaderError(
@@ -990,7 +955,6 @@ fun ReaderScreen(
                         }
                     }
                 },
-                onCompanion = openCompanion,
                 onSearch = { screenState.activeSheet = ReaderSheet.SEARCH },
                 onAutoRead = { screenState.activeSheet = ReaderSheet.AUTO_READ },
                 onStageMode = {
@@ -1051,32 +1015,6 @@ fun ReaderScreen(
                 onSelect = listenViewModel::setSleepTimer
             )
         }
-
-        state.annotationNotice?.takeIf { contentVisible && !screenState.detailsVisible && screenState.activeSheet == null }?.let { notice ->
-            ReaderAnnotationNoticeCapsule(
-                result = notice.result,
-                message = notice.message,
-                annotations = visibleAnnotations,
-                readingScope = annotationScope,
-                palette = palette,
-                onView = { annotation ->
-                    // The target is already source-scope eligible; never navigate to an unread note.
-                    val range = viewModel.resolveAnnotationRange(annotation)
-                    if (range != null) viewModel.goToPosition(annotation.chapterIndex, range.start)
-                    screenState.annotationThread = AnnotationThreadKey(setOf(annotation.id))
-                },
-                onDismiss = viewModel::dismissAnnotationNotice,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 44.dp, start = 16.dp, end = 16.dp)
-            )
-        }
-        val companionOrbVisible by companionViewModel.orbVisible.collectAsStateWithLifecycle()
-        DraggableCompanionOrb(
-            persona = companionState.activePersona,
-            palette = palette,
-            visible = companionOrbVisible == true && !screenState.detailsVisible && contentVisible,
-            onClick = openCompanion,
-            interactionSignal = state.currentChapterIndex * 10_000 + state.pageIndex
-        )
 
         // 人物整理在后台跑时的进度球；点开直接落到目录弹层的「人物」页。
         val knowledgeTasks: ReaderKnowledgeViewModel = hiltViewModel()
@@ -1267,7 +1205,7 @@ fun ReaderScreen(
         ReaderSheet.AUTO_READ -> ReaderAutoReadSheet(
             initial = if (autoRead.phase == AutoReadPhase.OFF) state.settings.autoRead else autoRead.settings,
             speechActive = speechActive,
-            companionPaneVisible = companionPaneVisible,
+            companionPaneVisible = false,
             palette = palette,
             onDismiss = { screenState.activeSheet = null },
             onStart = { settings ->
@@ -1485,49 +1423,6 @@ fun ReaderScreen(
             screenState.ttsDraft = null
         }
     )
-
-    if (screenState.annotationThread != null) {
-        val discussionViewModel: AnnotationDiscussionViewModel = hiltViewModel()
-        val discussionState by discussionViewModel.uiState.collectAsStateWithLifecycle()
-        val threadIds = threadAnnotations.map { it.id }
-        LaunchedEffect(threadIds) { discussionViewModel.open(threadIds) }
-        MoReadBottomSheet(
-            onDismissRequest = {
-                screenState.annotationThread = null
-                discussionViewModel.close()
-            },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = palette.glassStrong,
-            contentColor = palette.onBackground,
-            scrimColor = palette.scrim
-        ) {
-            AnnotationDiscussionSheet(
-                annotations = threadAnnotations,
-                replies = discussionState.replies,
-                streaming = discussionState.streaming,
-                error = discussionState.error,
-                personas = companionState.personas,
-                defaultRespondPersonaId = discussionState.rememberedPersonaId
-                    ?: companionState.activePersona?.id,
-                onRememberRespondPersona = discussionViewModel::rememberRespondPersona,
-                illustrations = visibleIllustrations,
-                palette = palette,
-                onPlayAudio = selectionMediaViewModel::playCachedSpeech,
-                onSend = { target, text, respondPersonaId ->
-                    discussionViewModel.sendUserReply(bookId, target, text, respondPersonaId)
-                },
-                onRoundtable = { target, personaIds -> discussionViewModel.roundtable(bookId, target.id, personaIds) },
-                onUpdateStyle = viewModel::updateAnnotationStyle,
-                onDeleteAnnotation = viewModel::deleteAnnotation,
-                onDeleteReply = discussionViewModel::deleteReply,
-                onCancelStreaming = discussionViewModel::cancelStreaming,
-                onDismiss = {
-                    screenState.annotationThread = null
-                    discussionViewModel.close()
-                }
-            )
-        }
-    }
 
     screenState.epubImage?.let { image ->
         ReaderEpubImageDialog(

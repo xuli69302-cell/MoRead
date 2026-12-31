@@ -21,7 +21,6 @@ object MoReadLayoutPolicy {
     const val SheetMaxWidthDp = 640f
     const val NavigationRailWidthDp = 96f
     const val TabletSidebarWidthDp = 224f
-    const val CompanionPaneWidthDp = 400f
     const val MinReaderPaneWidthDp = 720f
 
     fun windowWidth(widthDp: Float): MoReadWindowWidth = when {
@@ -30,12 +29,12 @@ object MoReadLayoutPolicy {
         else -> MoReadWindowWidth.COMPACT
     }
 
-    fun allowsCompanionPane(windowWidthDp: Float): Boolean =
+    fun allowsExpandedPane(windowWidthDp: Float): Boolean =
         windowWidth(windowWidthDp) == MoReadWindowWidth.EXPANDED
 
     /** Width eligibility only; the reader additionally checks page mode and user preference. */
     fun allowsDualPage(windowWidthDp: Float, readerPaneWidthDp: Float): Boolean =
-        allowsCompanionPane(windowWidthDp) && readerPaneWidthDp >= MinReaderPaneWidthDp
+        allowsExpandedPane(windowWidthDp) && readerPaneWidthDp >= MinReaderPaneWidthDp
 
     fun rootBottomPaddingDp(width: MoReadWindowWidth): Float =
         if (width != MoReadWindowWidth.COMPACT) 32f else 124f

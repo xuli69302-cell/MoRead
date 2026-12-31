@@ -43,8 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mozhi.reader.feature.reader.AnnotationDiscussionViewModel
 import com.mozhi.reader.core.datastore.ReadingReviewPreferences
+import com.mozhi.reader.core.database.entity.AnnotationReplyEntity
 import com.mozhi.reader.feature.reader.render.AnnotationInk
 import com.mozhi.reader.ui.components.*
 import com.mozhi.reader.ui.theme.isDarkTheme
@@ -55,12 +55,9 @@ import com.mozhi.reader.ui.theme.ReadingReviewTheme
 internal fun ReadingReviewScreen(
     onBack: () -> Unit,
     onLocate: (ReviewEntry) -> Unit,
-    viewModel: ReadingReviewViewModel = hiltViewModel(),
-    discussion: AnnotationDiscussionViewModel = hiltViewModel()
+    viewModel: ReadingReviewViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val draft by viewModel.draft.collectAsStateWithLifecycle()
-    val thread by discussion.uiState.collectAsStateWithLifecycle()
     val readerSettings by viewModel.readerSettings.collectAsStateWithLifecycle()
     val preferences by viewModel.reviewPreferences.collectAsStateWithLifecycle()
     val undo by viewModel.undo.collectAsStateWithLifecycle()
@@ -78,36 +75,32 @@ internal fun ReadingReviewScreen(
     var detailKey by rememberSaveable { mutableStateOf<String?>(null) }
     var reviewKeys by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
     var exportKey by rememberSaveable { mutableStateOf<String?>(null) }
-    var composerKeys by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
-    var comment by rememberSaveable { mutableStateOf(false) }
     val selected = state.entries.firstOrNull { it.key == detailKey }
-    LaunchedEffect(detailKey, selected?.annotation?.id) {
-        val annotation = selected?.annotation
-        if (annotation != null) discussion.open(listOf(annotation.id)) else discussion.close()
+    var replies by remember { mutableStateOf<List<AnnotationReplyEntity>>(emptyList()) }
+    LaunchedEffect(selected?.annotation?.id) {
+        val annotationId = selected?.annotation?.id
+        if (annotationId == null) replies = emptyList()
+        else viewModel.observeReplies(annotationId).collect { replies = it }
     }
-    DisposableEffect(Unit) { onDispose { discussion.close() } }
 
     preferences?.let { saved -> ReadingReviewContent(state, onBack,
         onOpen = { detailKey = it.key },
         onReview = { reviewKeys = ArrayList(it.map(ReviewEntry::key)) },
-        onCompose = { composerKeys = ArrayList(it.map(ReviewEntry::key)); comment = false },
         onExport = { viewModel.share(it) }, onFontChange = viewModel::setReviewFont,
         preferences = saved, onPreferencesChange = viewModel::setReviewPreferences,
         onDeleteMany = viewModel::deleteAll, onStyleMany = viewModel::styleAll,
         undoCount = undo?.count, onUndo = viewModel::undoDelete, onDismissUndo = viewModel::dismissUndo) }
 
     selected?.let { entry ->
-        ReviewDetailDialog(entry, state.personas, thread,
-            onDismiss = { detailKey = null; discussion.close() },
-            onLocate = { detailKey = null; discussion.close(); onLocate(entry) },
+        ReviewDetailDialog(entry, state.personas, replies,
+            onDismiss = { detailKey = null },
+            onLocate = { detailKey = null; onLocate(entry) },
             onEdit = { title, body -> viewModel.edit(entry, title, body) },
-            onDelete = { viewModel.delete(entry); detailKey = null; discussion.close() },
+            onDelete = { viewModel.delete(entry); detailKey = null },
             onExport = { exportKey = entry.key },
-            onSendReply = { text, personaId -> entry.annotation?.let {
-                discussion.sendUserReply(entry.book.id, it, text, personaId)
+            onSendReply = { text -> entry.annotation?.let {
+                viewModel.addReply(it.id, text)
             } },
-            onStopReply = discussion::cancelStreaming,
-            onCommentNote = { composerKeys = arrayListOf(entry.key); comment = true },
             onStyleChange = { style, color -> viewModel.style(entry, style, color) })
     }
     reviewKeys?.let { keys ->
@@ -124,14 +117,6 @@ internal fun ReadingReviewScreen(
             onSaveTemplate = viewModel::saveTemplate, onDeleteTemplate = viewModel::deleteTemplate,
             onImage = { style, options -> viewModel.share(listOf(entry), image = true, style = style, options = options) })
     }
-    composerKeys?.let { keys ->
-        val entries = keys.mapNotNull { key -> state.entries.firstOrNull { it.key == key } }
-        ReviewComposerDialog(entries, state.personas, draft, comment,
-            onDismiss = { composerKeys = null; viewModel.discardDraft() },
-            onGenerate = { sources, personaId, instruction -> viewModel.generate(sources, personaId, instruction, comment) },
-            onEdit = viewModel::updateDraft, onStop = viewModel::stopGeneration,
-            onSave = viewModel::saveDraft)
-    }
     } }
 }
 
@@ -139,7 +124,7 @@ internal fun ReadingReviewScreen(
 @Composable
 internal fun ReadingReviewContent(
     state: ReadingReviewState, onBack: () -> Unit, onOpen: (ReviewEntry) -> Unit,
-    onReview: (List<ReviewEntry>) -> Unit, onCompose: (List<ReviewEntry>) -> Unit,
+    onReview: (List<ReviewEntry>) -> Unit,
     onExport: (List<ReviewEntry>) -> Unit,
     onFontChange: (String) -> Unit = {},
     preferences: ReadingReviewPreferences = ReadingReviewPreferences(),
@@ -218,7 +203,7 @@ internal fun ReadingReviewContent(
                             onDismiss = { filterOpen = false }, onApply = {
                                 query = it.query; bookIds = ArrayList(it.bookIds); kind = it.kind; source = it.source
                                 personaId = it.personaId; oldest = it.oldestFirst; save(it)
-                            }, onCompose = { filterOpen = false; onCompose(it) }, onExport = { filterOpen = false; onExport(it) },
+                            }, onExport = { filterOpen = false; onExport(it) },
                             onReview = { filterOpen = false; onReview(it) }, onFontChange = onFontChange,
                             onManage = { filterOpen = false; selecting = true; selectedKeys = ArrayList() })
                     }
@@ -270,7 +255,6 @@ internal fun ReadingReviewContent(
                         onStyle = { styleOpen = true },
                         onExport = { onExport(chosen) },
                         onReview = { onReview(chosen) },
-                        onCompose = { onCompose(chosen) },
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                     undoCount?.takeIf { !selecting }?.let { count ->
@@ -307,7 +291,7 @@ internal fun ReadingReviewContent(
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(androidx.compose.ui.res.stringResource(com.mozhi.reader.R.string.characters_cancel)) } })
     }
     if (styleOpen) {
-        val palette = com.mozhi.reader.feature.reader.companionChatPalette()
+        val palette = com.mozhi.reader.feature.reader.appDialogPalette()
         val first = chosen.firstNotNullOfOrNull { it.annotation }
         var style by remember { mutableStateOf(com.mozhi.reader.core.database.entity.AnnotationStyle.fromWire(first?.style.orEmpty())) }
         var color by remember { mutableStateOf(first?.colorTag.orEmpty()) }
@@ -401,7 +385,7 @@ internal fun ReviewQuoteCard(entry: ReviewEntry, compact: Boolean, onClick: () -
 @Composable
 private fun ReviewSelectionActions(
     count: Int, hasHighlights: Boolean, onDelete: () -> Unit, onStyle: () -> Unit, onExport: () -> Unit,
-    onReview: () -> Unit, onCompose: () -> Unit, modifier: Modifier = Modifier
+    onReview: () -> Unit, modifier: Modifier = Modifier
 ) {
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 4.dp, modifier = modifier.navigationBarsPadding().padding(16.dp).testTag("review-selection-actions")) {
@@ -411,7 +395,6 @@ private fun ReviewSelectionActions(
             ReviewActionButton(Icons.Outlined.BorderColor, com.mozhi.reader.R.string.review_style, enabled && hasHighlights, onStyle)
             ReviewActionButton(Icons.Outlined.IosShare, com.mozhi.reader.R.string.review_export, enabled, onExport)
             ReviewActionButton(Icons.Outlined.AutoStories, com.mozhi.reader.R.string.review_flip, enabled, onReview)
-            ReviewActionButton(Icons.Outlined.AutoAwesome, com.mozhi.reader.R.string.review_compose, enabled, onCompose)
         }
     }
 }

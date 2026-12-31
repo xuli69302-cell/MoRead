@@ -1,5 +1,6 @@
 package com.mozhi.reader.feature.review
 
+import com.mozhi.reader.feature.reader.appDialogPalette
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -135,7 +136,7 @@ internal fun ReviewTemplateEditor(initial: ReviewShareTemplate, entry: ReviewEnt
                     }
                 }
             }
-            2 -> SyntaxHighlightEditor(settings.copy(syntaxHighlightEnabled = draft.syntaxEnabled, syntaxHighlightRules = draft.syntaxRules), companionChatPalette(),
+            2 -> SyntaxHighlightEditor(settings.copy(syntaxHighlightEnabled = draft.syntaxEnabled, syntaxHighlightRules = draft.syntaxRules), appDialogPalette(),
                 { draft = draft.copy(syntaxEnabled = it) }, { rule = it },
                 { rule = ReaderSyntaxRule(0, "", "“", "”", draft.accentArgb) })
         }
@@ -146,7 +147,7 @@ internal fun ReviewTemplateEditor(initial: ReviewShareTemplate, entry: ReviewEnt
             draft = draft.copy(syntaxRules = if (draft.syntaxRules.any { it.id == saved.id }) draft.syntaxRules.map { if (it.id == saved.id) saved else it } else draft.syntaxRules + saved)
             rule = null
         }, onDelete = if (current.id == 0L) null else ({ draft = draft.copy(syntaxRules = draft.syntaxRules.filterNot { it.id == current.id }); rule = null }),
-            readerSettings = settings, previewPalette = companionChatPalette())
+            readerSettings = settings, previewPalette = appDialogPalette())
     }
     if (discard) AlertDialog(onDismissRequest = { discard = false }, title = { Text("放弃这次修改？") },
         text = { Text("已保存的模板会保留。") }, confirmButton = { TextButton(onClick = onDismiss) { Text("放弃修改") } },

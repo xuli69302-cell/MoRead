@@ -48,7 +48,6 @@ internal data class ReaderKnowledgeActions(
     val locate: (ChapterKnowledgeEntity, KnowledgeFact) -> Unit = { _, _ -> },
     val previewCharacters: (Boolean, Boolean) -> Unit = { _, _ -> }, val cancelCharacters: () -> Unit = {}, val deleteCharacters: () -> Unit = {},
     val locateCharacter: (BookCharacterGuideEntity, CharacterEvidence) -> Unit = { _, _ -> },
-    val saveCharacterCard: (ExtractedCharacterCard) -> Unit = {},
     val saveCharacter: (String?, String, String) -> Unit = { _, _, _ -> },
     val openLook: (String) -> Unit = {},
     val locateAnchor: (BookCharacterGuideEntity, SourceAnchor) -> Unit = { _, _ -> }
@@ -88,7 +87,7 @@ internal fun ReaderKnowledgeContentsSheet(
     ReaderKnowledgePages(state.copy(lookThumbnails = thumbnails), chapters, tocEntries, currentChapterIndex, palette, onChapterClick, onDismiss,
         ReaderKnowledgeActions(viewModel::preview, viewModel::cancel, viewModel::delete, viewModel::locate,
             viewModel::previewCharacters, viewModel::cancelCharacters, viewModel::deleteCharacters, viewModel::locateCharacter,
-            viewModel::saveCharacterCard, viewModel::saveCharacter, openLook = { imageCharacter = it },
+            viewModel::saveCharacter, openLook = { imageCharacter = it },
             locateAnchor = viewModel::locateAnchor), initialTab = initialTab,
         bookmarks = bookmarks, onBookmarkClick = onBookmarkClick, onDeleteBookmark = onDeleteBookmark)
     // 人物整理会跑好几分钟：开始时顺手要通知权限，切到后台也能在通知栏看到进度（拒绝也不影响整理）。
@@ -394,7 +393,6 @@ internal fun ChapterKnowledgePanel(
 internal fun BookCharactersPanel(state: KnowledgeUiState, chapters: List<ChapterEntity>, palette: ReaderPalette, actions: ReaderKnowledgeActions) {
     val saved = state.characters.saved
     val people = saved?.guide?.characters.orEmpty()
-    var card by remember(state.bookId) { mutableStateOf<ExtractedCharacterCard?>(null) }
     var editing by remember(state.bookId) { mutableStateOf<BookCharacter?>(null) }
     var editorVisible by rememberSaveable(state.bookId) { mutableStateOf(false) }
     var query by rememberSaveable(state.bookId) { mutableStateOf("") }
@@ -444,7 +442,7 @@ internal fun BookCharactersPanel(state: KnowledgeUiState, chapters: List<Chapter
                 saved?.guide?.progressBounded == true, palette, rememberLazyListState(),
                 onBack = { openedIdentity = null }, onOpenPerson = { openedIdentity = it }, onLocate = locateSource,
                 onAvatar = { actions.openLook(person.identity) }, onEdit = { editing = person; editorVisible = true },
-                onCard = { card = ExtractedCharacterCard.from(person) })
+                onCard = {})
         } else Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 20.dp).testTag("character-tools"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -502,7 +500,6 @@ internal fun BookCharactersPanel(state: KnowledgeUiState, chapters: List<Chapter
                                 }
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.dossier_menu_edit)) }, onClick = { menu = false; editing = person; editorVisible = true })
-                                    DropdownMenuItem(text = { Text(stringResource(R.string.dossier_menu_card)) }, onClick = { menu = false; card = ExtractedCharacterCard.from(person) })
                                 }
                             }
                         }
@@ -564,7 +561,6 @@ internal fun BookCharactersPanel(state: KnowledgeUiState, chapters: List<Chapter
     if (editorVisible) BookCharacterEditorDialog(editing, people, onDismiss = { editorVisible = false }, onSave = { key, name, description ->
         actions.saveCharacter(key, name, description); editorVisible = false
     })
-    card?.let { draft -> ExtractedCharacterCardDialog(draft, onDismiss = { card = null }, onSave = { actions.saveCharacterCard(it); card = null }) }
     if (information) KnowledgeInfoDialog("书中人物", "由 AI 逐章扫描正文，提取人物、身份与关系。\n\n「读到此处」只发送已经读过的内容，最后一章截到当前进度；「全书」包括还没读到的章节，可能涉及后续情节。\n\nAI 资料保留原文依据，可随时核对；手动新增或编辑的资料会标注为「手动整理」，后续提取不会覆盖。\n\n已核对的段落保留缓存，更新只为新内容计费。停止后可继续，更新期间仍能查看已有资料。", { information = false })
     if (deleting) ConfirmKnowledgeDelete("删除人物资料？", "删除这本书的人物资料（包括手动整理）及未完成的提取进度。", { deleting = false }) {
         deleting = false; actions.deleteCharacters()

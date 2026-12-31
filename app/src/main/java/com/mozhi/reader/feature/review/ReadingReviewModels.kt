@@ -6,7 +6,7 @@ import com.mozhi.reader.core.database.entity.NoteEntity
 import com.mozhi.reader.core.database.entity.PersonaEntity
 import com.mozhi.reader.core.retrieval.ReadingScopeResolver
 
-internal enum class ReviewSource(val label: String) { ALL("全部"), MINE("我的"), AI("AI 伴读") }
+internal enum class ReviewSource(val label: String) { ALL("全部"), MINE("我的"), AI("AI 批注") }
 internal enum class ReviewKind(val label: String) { ALL("全部内容"), HIGHLIGHT("划线与批注"), NOTE("读书笔记") }
 
 internal data class ReviewFilter(

@@ -1,5 +1,6 @@
 package com.mozhi.reader.feature.review
 
+import com.mozhi.reader.feature.reader.appDialogPalette
 import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -62,13 +63,10 @@ import com.mozhi.reader.core.database.entity.PersonaEntity
 import com.mozhi.reader.core.database.entity.AnnotationStyle
 import com.mozhi.reader.core.database.entity.AnnotationColors
 import com.mozhi.reader.feature.reader.AnnotationStylePanel
-import com.mozhi.reader.feature.reader.annotationSolidColor
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.mozhi.reader.core.datastore.ReviewShareTemplate
-import com.mozhi.reader.feature.reader.AiRichText
-import com.mozhi.reader.feature.reader.DiscussionUiState
-import com.mozhi.reader.feature.reader.companionChatPalette
+import com.mozhi.reader.core.database.entity.AnnotationReplyEntity
 import com.mozhi.reader.ui.components.MoReadPageDialog
 import com.mozhi.reader.ui.components.PersonaAvatarImage
 import com.mozhi.reader.ui.components.MoReadIcons
@@ -122,21 +120,19 @@ internal fun ReviewPageDialog(
 
 @Composable
 internal fun ReviewDetailDialog(
-    entry: ReviewEntry, personas: List<PersonaEntity>, thread: DiscussionUiState,
+    entry: ReviewEntry, personas: List<PersonaEntity>, replies: List<AnnotationReplyEntity>,
     onDismiss: () -> Unit, onLocate: () -> Unit,
     onEdit: (String, String) -> Unit, onDelete: () -> Unit, onExport: () -> Unit,
-    onSendReply: (String, Long?) -> Unit, onStopReply: () -> Unit, onCommentNote: () -> Unit,
+    onSendReply: (String) -> Unit,
     onStyleChange: (AnnotationStyle, String) -> Unit = { _, _ -> }
 ) {
     ReadingReviewTheme {
-    val palette = companionChatPalette()
+    val palette = appDialogPalette()
     val visual = LocalReadingReviewStyle.current
     val clipboard = LocalClipboardManager.current
     var edit by rememberSaveable(entry.key) { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var reply by rememberSaveable(entry.key) { mutableStateOf("") }
-    var inviteAi by rememberSaveable(entry.key) { mutableStateOf(false) }
-    var personaId by rememberSaveable(entry.key) { mutableStateOf<Long?>(null) }
     var writingReply by rememberSaveable(entry.key) { mutableStateOf(false) }
     var styleOpen by remember { mutableStateOf(false) }
     var more by remember { mutableStateOf(false) }
@@ -198,7 +194,7 @@ internal fun ReviewDetailDialog(
                 else SelectionContainer { ReviewNoteText(entry.body) }
             }
             if (entry.annotation != null) {
-                items(thread.replies, key = { it.id }) { item ->
+                items(replies, key = { it.id }) { item ->
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val author = personas.firstOrNull { it.id == item.personaId }
@@ -216,13 +212,7 @@ internal fun ReviewDetailDialog(
                         }
                     }
                 }
-                thread.streaming?.let { streaming -> item {
-                    Text("AI · ${personas.firstOrNull { it.id == streaming.personaId }?.name ?: "伴读"}", color = palette.accent)
-                    AiRichText(streaming.text.ifBlank { streaming.toolLabel ?: "正在思考这段话……" }, palette)
-                    FilledTonalButton(onClick = onStopReply, shape = CircleShape) { Text("停止生成") }
-                } }
                 item {
-                    thread.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 12.dp)) }
                     FilledTonalButton(onClick = { writingReply = true }, shape = CircleShape, modifier = Modifier.padding(start = 46.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             contentColor = MaterialTheme.colorScheme.primary)) {
@@ -230,24 +220,18 @@ internal fun ReviewDetailDialog(
                         Icon(Icons.Outlined.ChevronRight, null, Modifier.size(18.dp))
                     }
                 }
-            } else item {
-                FilledTonalButton(onClick = onCommentNote, shape = CircleShape) { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("邀请 AI 点评") }
             }
         }
     }
     if (writingReply) ReviewPageDialog("接着聊", onDismiss = { writingReply = false }, actions = {
-        FilledIconButton(onClick = { onSendReply(reply, if (inviteAi) personaId else null); reply = ""; writingReply = false },
-            shape = CircleShape, enabled = thread.streaming == null && (reply.isNotBlank() || (inviteAi && personaId != null))) {
+        FilledIconButton(onClick = { onSendReply(reply); reply = ""; writingReply = false },
+            shape = CircleShape, enabled = reply.isNotBlank()) {
             Icon(MoReadIcons.Send, "发送", Modifier.size(20.dp))
         }
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
             Text(entry.quote, style = reviewQuoteStyle(entry.book.id, MaterialTheme.typography.bodyLarge.copy(lineHeight = 30.sp)), color = palette.muted)
             ReviewWritingField(reply, { reply = it }, "顺着这句话，写一点新的想法……", Modifier.fillMaxWidth().testTag("review-reply"))
-            ReviewCompanionPanel(personas, personaId, { personaId = it }, inviteAi, { invited ->
-                inviteAi = invited
-                personaId = if (invited) personaId ?: personas.firstOrNull()?.id else null
-            })
         }
     }
     if (edit) ReviewEditDialog(entry, onDismiss = { edit = false }, onSave = { title, content -> onEdit(title, content); edit = false })

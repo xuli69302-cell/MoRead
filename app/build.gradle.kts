@@ -40,7 +40,8 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.mozhi.reader"
+        // 独立应用标识，允许与官方版墨知在同一台设备上共存。
+        applicationId = "com.mozhi.reader.local"
         minSdk = 26
         targetSdk = 37
         // 测试期曾发过仓库外的高编号包，编号跳档保证覆盖安装不降级。

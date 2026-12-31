@@ -173,10 +173,10 @@ class BackupArchiveManager @Inject constructor(
                 }
             }
         }
-        val value = manifest ?: error("不是墨知备份：缺少清单")
+        val value = manifest ?: error("不是本地阅读备份：缺少清单")
         require(value.formatVersion <= CURRENT_FORMAT_VERSION) { "备份格式来自更新版本，请先升级应用" }
         require(value.databaseVersion <= CURRENT_DATABASE_VERSION) { "数据库来自更新版本，请先升级应用" }
-        require(value.packageName == BuildConfig.APPLICATION_ID) { "备份不属于墨知" }
+        require(value.packageName == BuildConfig.APPLICATION_ID) { "备份不属于本地阅读" }
         require(hasDatabase) { "备份缺少数据库" }
         return value
     }

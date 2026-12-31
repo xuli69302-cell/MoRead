@@ -82,9 +82,6 @@ import com.mozhi.reader.feature.bookshelf.BookshelfScreen
 import com.mozhi.reader.feature.bookshelf.BookshelfViewModel
 import com.mozhi.reader.feature.bookshelf.manage.ShelfGroupScreen
 import com.mozhi.reader.feature.bookshelf.manage.TagManageScreen
-import com.mozhi.reader.feature.companion.CompanionScreen
-import com.mozhi.reader.feature.companion.PersonaEditorScreen
-import com.mozhi.reader.feature.companion.PersonaMemoryScreen
 import com.mozhi.reader.feature.importer.ImportPickerScreen
 import com.mozhi.reader.feature.importer.ImportPreviewScreen
 import com.mozhi.reader.feature.importer.LanTransferScreen
@@ -92,8 +89,6 @@ import com.mozhi.reader.feature.listen.AudiobookProductionScreen
 import com.mozhi.reader.feature.listen.AudiobookRoleScreen
 import com.mozhi.reader.feature.listen.AudiobookScriptScreen
 import com.mozhi.reader.feature.listen.ListenPlayerScreen
-import com.mozhi.reader.feature.reader.CompanionChatScreen
-import com.mozhi.reader.feature.reader.ReaderCompanionViewModel
 import com.mozhi.reader.feature.reader.ReaderLocateRequest
 import com.mozhi.reader.feature.reader.readerLocateRequest
 import com.mozhi.reader.feature.reader.readerLocateRequests
@@ -103,27 +98,18 @@ import com.mozhi.reader.feature.reader.ReaderScreen
 import com.mozhi.reader.feature.reader.stage.StageScreen
 import com.mozhi.reader.feature.reader.stage.StageViewModel
 import com.mozhi.reader.feature.settings.AboutSettingsScreen
-import com.mozhi.reader.feature.settings.AiAndCompanionSettingsScreen
-import com.mozhi.reader.feature.settings.AiServiceScreen
-import com.mozhi.reader.feature.settings.AnnotationPromptSettingsScreen
 import com.mozhi.reader.feature.settings.ApiLogScreen
 import com.mozhi.reader.feature.settings.AppUpdatePrompt
 import com.mozhi.reader.feature.settings.BackupSettingsScreen
 import com.mozhi.reader.feature.settings.DataSettingsScreen
 import com.mozhi.reader.feature.settings.FontLibraryScreen
-import com.mozhi.reader.feature.settings.GlobalPresetSettingsScreen
-import com.mozhi.reader.feature.settings.ImageGenSettingsScreen
 import com.mozhi.reader.feature.settings.ImageLibraryScreen
-import com.mozhi.reader.feature.settings.ProactiveAnnotationSettingsScreen
-import com.mozhi.reader.feature.settings.ProviderDetailScreen
 import com.mozhi.reader.feature.settings.ReadingAppearanceSettingsScreen
 import com.mozhi.reader.feature.settings.SettingsScreen
 import com.mozhi.reader.feature.settings.SettingsViewModel
 import com.mozhi.reader.feature.settings.SpeechCacheScreen
 import com.mozhi.reader.feature.settings.TtsSettingsScreen
 import com.mozhi.reader.feature.settings.TtsVoiceLibraryScreen
-import com.mozhi.reader.feature.settings.UserMaskSettingsScreen
-import com.mozhi.reader.feature.settings.WebSearchSettingsScreen
 import com.mozhi.reader.feature.stats.StatsScreen
 import com.mozhi.reader.ui.components.BlurredGlassSurface
 import com.mozhi.reader.ui.components.MoReadBackdrop
@@ -157,12 +143,6 @@ internal enum class RootDestination(
         labelRes = R.string.nav_stats,
         icon = Icons.Outlined.InsertChartOutlined,
         selectedIcon = Icons.Filled.InsertChartOutlined
-    ),
-    Companion(
-        route = "companion",
-        labelRes = R.string.nav_companion,
-        icon = Icons.Outlined.AutoAwesome,
-        selectedIcon = Icons.Filled.AutoAwesome
     ),
     Settings(
         route = "settings",
@@ -263,19 +243,6 @@ fun MoReadApp(
                 rootComposable(RootDestination.Stats.route, expanded, medium) {
                     StatsScreen(contentPadding = padding)
                 }
-                rootComposable(RootDestination.Companion.route, expanded, medium) {
-                    Box(Modifier.fillMaxSize()) {
-                        CompanionScreen(
-                            contentPadding = padding,
-                            onEditPersona = { personaId ->
-                                navController.navigate("persona/$personaId")
-                            },
-                            onCreatePersona = { navController.navigate("persona/0") },
-                            onOpenLibraryChat = { navController.navigate("library-companion") },
-                            onOpenStats = { navController.navigate("companion-stats") }
-                        )
-                    }
-                }
                 rootComposable(RootDestination.Settings.route, expanded, medium) { entry ->
                     if (expanded) SettingsDetailPane(root = true) {
                         ReadingAppearanceSettingsScreen(
@@ -289,8 +256,6 @@ fun MoReadApp(
                         viewModel = hiltViewModel(entry),
                         onOpenReading = { navController.navigate("settings-reading") },
                         onOpenTts = { navController.navigate("tts-settings") },
-                        onOpenAiServices = { navController.navigate("ai-services") },
-                        onOpenAi = { navController.navigate("settings-ai") },
                         onOpenBackup = { navController.navigate("backup-settings") },
                         onOpenData = { navController.navigate("settings-data") },
                         onOpenAbout = { navController.navigate("settings-about") },
@@ -341,74 +306,6 @@ fun MoReadApp(
                         viewModel = hiltViewModel<SettingsViewModel>(settingsEntry)
                     )
                 }
-                settingsComposable("settings-ai", navController) { entry ->
-                    val settingsEntry = remember(entry) {
-                        navController.getBackStackEntry(RootDestination.Settings.route)
-                    }
-                    AiAndCompanionSettingsScreen(
-                        onBack = navController::popBackStack,
-                        onOpenAiServices = { navController.navigate("ai-services") },
-                        onOpenAnnotationLimits = { navController.navigate("annotation-limits") },
-                        onOpenWebSearch = { navController.navigate("web-search-settings") },
-                        onOpenGlobalPresets = { navController.navigate("global-presets") },
-                        onOpenUserMasks = { navController.navigate("user-masks") },
-                        onOpenTtsSettings = { navController.navigate("tts-settings") },
-                        onOpenVoiceLibrary = { navController.navigate("tts-voices") },
-                        onOpenImageGenSettings = { navController.navigate("image-gen-settings") },
-                        viewModel = hiltViewModel<SettingsViewModel>(settingsEntry),
-                        onOpenChatDisplay = { navController.navigate("settings-chat-display") },
-                        onOpenProactive = { navController.navigate("settings-proactive") },
-                        onOpenMemory = { navController.navigate("settings-memory") }
-                    )
-                }
-                settingsComposable("settings-chat-display", navController) { entry ->
-                    val settingsEntry = remember(entry) { navController.getBackStackEntry(RootDestination.Settings.route) }
-                    com.mozhi.reader.feature.settings.ChatDisplaySettingsScreen(
-                        onBack = navController::popBackStack,
-                        viewModel = hiltViewModel<SettingsViewModel>(settingsEntry)
-                    )
-                }
-                settingsComposable("settings-proactive", navController) { entry ->
-                    val settingsEntry = remember(entry) { navController.getBackStackEntry(RootDestination.Settings.route) }
-                    com.mozhi.reader.feature.settings.ProactiveBehaviorSettingsScreen(
-                        onBack = navController::popBackStack,
-                        onOpenAnnotationLimits = { navController.navigate("annotation-limits") },
-                        viewModel = hiltViewModel<SettingsViewModel>(settingsEntry)
-                    )
-                }
-                settingsComposable("settings-memory", navController) { entry ->
-                    val settingsEntry = remember(entry) { navController.getBackStackEntry(RootDestination.Settings.route) }
-                    com.mozhi.reader.feature.settings.MemorySettingsScreen(
-                        onBack = navController::popBackStack,
-                        viewModel = hiltViewModel<SettingsViewModel>(settingsEntry)
-                    )
-                }
-                settingsComposable("annotation-limits", navController) { entry ->
-                    val settingsEntry = remember(entry) {
-                        navController.getBackStackEntry(RootDestination.Settings.route)
-                    }
-                    ProactiveAnnotationSettingsScreen(
-                        bookId = null,
-                        onBack = navController::popBackStack,
-                        onOpenPrompts = { navController.navigate("annotation-prompts") },
-                        viewModel = hiltViewModel<SettingsViewModel>(settingsEntry)
-                    )
-                }
-                settingsComposable("annotation-prompts", navController) { entry ->
-                    val settingsEntry = remember(entry) { navController.getBackStackEntry(RootDestination.Settings.route) }
-                    AnnotationPromptSettingsScreen(onBack = navController::popBackStack,
-                        viewModel = hiltViewModel<SettingsViewModel>(settingsEntry))
-                }
-                pushComposable("annotation-limits/{bookId}") { entry ->
-                    // Keep a book's settings warm when revisiting from the same detail page.
-                    val owner = remember(entry) { navController.previousBackStackEntry ?: entry }
-                    ProactiveAnnotationSettingsScreen(
-                        bookId = entry.bookIdOrNull()
-                            ?: return@pushComposable,
-                        onBack = navController::popBackStack,
-                        viewModel = hiltViewModel<SettingsViewModel>(owner)
-                    )
-                }
                 settingsComposable("settings-data", navController) { entry ->
                     DataSettingsScreen(
                         onBack = navController::popBackStack,
@@ -423,20 +320,6 @@ fun MoReadApp(
                     AboutSettingsScreen(
                         onBack = navController::popBackStack,
                         onOpenApiLog = { navController.navigate("api-log") }
-                    )
-                }
-                settingsComposable("ai-services", navController) { entry ->
-                    // AI 服务与设置页共用同一个热状态，避免推入二级页时重新订阅数据库，
-                    // 先画一帧空列表再补内容造成的闪烁。
-                    val settingsEntry = remember(entry) {
-                        navController.getBackStackEntry(RootDestination.Settings.route)
-                    }
-                    AiServiceScreen(
-                        onBack = navController::popBackStack,
-                        onOpenProvider = { providerId ->
-                            navController.navigate("provider/$providerId")
-                        },
-                        viewModel = hiltViewModel<SettingsViewModel>(settingsEntry)
                     )
                 }
                 settingsComposable("tts-settings", navController) {
@@ -455,23 +338,11 @@ fun MoReadApp(
                         onOpenBackupSettings = { navController.navigate("backup-settings") }
                     )
                 }
-                settingsComposable("web-search-settings", navController) {
-                    WebSearchSettingsScreen(onBack = navController::popBackStack)
-                }
-                settingsComposable("image-gen-settings", navController) {
-                    ImageGenSettingsScreen(onBack = navController::popBackStack)
-                }
                 settingsComposable("font-library", navController) {
                     FontLibraryScreen(onBack = navController::popBackStack)
                 }
                 settingsComposable("image-library", navController) {
                     ImageLibraryScreen(onBack = navController::popBackStack)
-                }
-                settingsComposable("global-presets", navController) {
-                    GlobalPresetSettingsScreen(onBack = navController::popBackStack)
-                }
-                settingsComposable("user-masks", navController) {
-                    UserMaskSettingsScreen(onBack = navController::popBackStack)
                 }
                 settingsComposable("backup-settings", navController) {
                     BackupSettingsScreen(onBack = navController::popBackStack)
@@ -514,10 +385,7 @@ fun MoReadApp(
                             navController.navigate("listen/$bookId?source=produced")
                         },
                         onOpenAudiobookRoles = { bookId -> navController.navigate("audiobook-roles/$bookId") },
-                        onOpenAudiobookProduction = { bookId -> navController.navigate("audiobook-production/$bookId") },
-                        onOpenAnnotationLimits = { bookId ->
-                            navController.navigate("annotation-limits/$bookId")
-                        }
+                        onOpenAudiobookProduction = { bookId -> navController.navigate("audiobook-production/$bookId") }
                     )
                 }
                 pushComposable(
@@ -559,9 +427,6 @@ fun MoReadApp(
                         ReaderScreen(
                             bookId = readerBookId,
                             onBack = navController::popBackStack,
-                            onOpenCompanionChat = { bookId ->
-                                navController.navigate("companion-chat/$bookId")
-                            },
                             onOpenListenPlayer = { bookId -> navController.navigate("listen/$bookId") },
                             onOpenStage = { bookId, chapterIndex, offset ->
                                 navController.navigate("stage/$bookId?chapter=$chapterIndex&offset=$offset")
@@ -664,63 +529,6 @@ fun MoReadApp(
                         }
                     )
                 }
-                pushComposable("companion-chat/{bookId}") { entry ->
-                    val bookId = entry.bookIdOrNull()
-                        ?: return@pushComposable
-                    // The same reader session survives side-pane -> full-screen navigation.
-                    // Standalone/deep-linked chat still owns a VM on its own entry.
-                    val readerEntry = remember(entry, bookId) {
-                        try {
-                            navController.getBackStackEntry("reader/$bookId")
-                        } catch (_: IllegalArgumentException) {
-                            null
-                        }
-                    }
-                    val companionViewModel: ReaderCompanionViewModel = hiltViewModel(readerEntry ?: entry)
-                    ReaderAppearanceScope {
-                        CompanionChatScreen(
-                            bookId = bookId,
-                            companionViewModel = companionViewModel,
-                            onBack = navController::popBackStack,
-                            onLocateInBook = { chapterIndex, start, end, sourceAnchorJson ->
-                                navController.previousBackStackEntry?.savedStateHandle?.let { handle ->
-                                    handle.requestReaderLocate(ReaderLocateRequest(chapterIndex, start, end, sourceAnchorJson))
-                                }
-                                navController.popBackStack()
-                            }
-                        )
-                    }
-                }
-                pushComposable("library-companion") {
-                    com.mozhi.reader.feature.companion.LibraryCompanionScreen(
-                        onBack = navController::popBackStack,
-                        onOpenStats = { navController.navigate("companion-stats") },
-                        onLocate = { location ->
-                            navController.navigate("reader/${location.bookId}")
-                            navController.currentBackStackEntry?.savedStateHandle?.let { handle ->
-                                handle.requestReaderLocate(ReaderLocateRequest(location.chapterIndex,
-                                    location.start, location.end, location.sourceAnchorJson))
-                            }
-                        }
-                    )
-                }
-                pushComposable("companion-stats") {
-                    com.mozhi.reader.feature.companion.CompanionStatsScreen(onBack = navController::popBackStack)
-                }
-                pushComposable("persona/{personaId}") {
-                    PersonaEditorScreen(
-                        onBack = navController::popBackStack,
-                        onOpenMemory = { personaId ->
-                            navController.navigate("persona-memory/$personaId")
-                        }
-                    )
-                }
-                pushComposable("persona-memory/{personaId}") {
-                    PersonaMemoryScreen(onBack = navController::popBackStack)
-                }
-                settingsComposable("provider/{providerId}", navController) {
-                    ProviderDetailScreen(onBack = navController::popBackStack)
-                }
                 }
             }
 
@@ -757,11 +565,6 @@ fun MoReadApp(
                 dockState = dockState,
                 trailing = when (currentRoute) {
                     RootDestination.Bookshelf.route -> DockAction.Search(shelfQuery, bookshelfViewModel::setSearchQuery)
-                    RootDestination.Companion.route -> DockAction.Button(
-                        icon = Icons.Outlined.Add,
-                        label = stringResource(R.string.dock_new_library_chat),
-                        onClick = { navController.navigate("library-companion") }
-                    )
                     else -> null
                 },
                 // 四个根页都随滚动收放：下滑收成一粒让出内容，上滑或点一下展开。

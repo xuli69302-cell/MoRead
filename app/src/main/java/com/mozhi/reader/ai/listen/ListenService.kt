@@ -212,7 +212,7 @@ class ListenService : Service() {
         )
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_listen)
-            .setContentTitle(state?.bookTitle ?: "墨知听书")
+            .setContentTitle(state?.bookTitle ?: "本地阅读听书")
             .setContentText(
                 state?.let { current ->
                     current.status ?: current.chapterTitle.ifBlank { "正在朗读" }

@@ -123,7 +123,6 @@ import com.mozhi.reader.core.database.entity.label
 import com.mozhi.reader.core.database.entity.readState
 import com.mozhi.reader.core.database.entity.ShelfGroupEntity
 import com.mozhi.reader.core.datastore.ReaderImageAsset
-import com.mozhi.reader.core.datastore.CompanionAutonomySettings
 import com.mozhi.reader.core.datastore.PendingReaderImage
 import com.mozhi.reader.ai.media.BookCoverGenerationProgress
 import com.mozhi.reader.ai.media.OnlineBookCover
@@ -572,58 +571,6 @@ internal fun HeroCover(
     }
 }
 
-/**
- * 本书随读段评：与「本书 AI 索引」同一片区，都是按书的 AI 设置。
- * 总开关没开时这里只做说明，不假装能改——改了也不会触发生成。
- */
-@Composable
-internal fun BookAnnotationLimitsCard(
-    autonomy: CompanionAutonomySettings,
-    bookId: Long,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val perBook = autonomy.annotationLimitsByBook[bookId]?.enabled == true
-    val effective = autonomy.annotationLimitsFor(bookId)
-    FrostedSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(moReadMetrics().radiusFor(24)),
-        shadowElevation = 6.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onOpen)
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "本书随读段评",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = when {
-                        !autonomy.proactiveAnnotationsEnabled ->
-                            "随读段评当前全局关闭；到设置 › AI 与伴读里打开后这里才会生成批注。"
-                        perBook -> "本书单独设置：${effective.summary()}"
-                        else -> "跟随全局：${effective.summary()}"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 3.dp)
-                )
-            }
-            Icon(
-                imageVector = Icons.Outlined.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
 /** One glass strip with the reading numbers that used to fill two ring cards and a row of tiles. */
 @Composable
 internal fun DetailGlance(
@@ -770,7 +717,7 @@ internal fun NotesSection(
         }
         if (ordered.isEmpty()) {
             Text(
-                text = "点击“写笔记”记录想法，也可让伴读角色保存剧情梗概。",
+                text = "点击“写笔记”记录想法，也可让 AI 保存剧情梗概。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
